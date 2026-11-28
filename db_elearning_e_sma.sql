@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Nov 28, 2026 at 09:08 AM
+-- Generation Time: Nov 28, 2026 at 01:18 PM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -313,7 +313,7 @@ CREATE TABLE `permissions` (
 
 INSERT INTO `permissions` (`id`, `nama_modul`, `can_create`, `can_read`, `can_update`, `can_delete`) VALUES
 (1, 'admin', 0, 0, 0, 0),
-(2, 'tendik', 0, 0, 0, 0),
+(2, 'pengajar', 0, 0, 0, 0),
 (3, 'siswa', 0, 0, 0, 0),
 (4, 'jurusan', 0, 0, 0, 0),
 (5, 'kelas', 0, 0, 0, 0),
@@ -327,8 +327,8 @@ INSERT INTO `permissions` (`id`, `nama_modul`, `can_create`, `can_read`, `can_up
 (13, 'nilai', 0, 0, 0, 0),
 (14, 'presensi_siswa', 0, 0, 0, 0),
 (15, 'izin_siswa', 0, 0, 0, 0),
-(16, 'presensi_tendik', 0, 0, 0, 0),
-(17, 'izin_tendik', 0, 0, 0, 0),
+(16, 'presensi_pengajar', 0, 0, 0, 0),
+(17, 'izin_pengajar', 0, 0, 0, 0),
 (18, 'laporan', 0, 0, 0, 0);
 
 -- --------------------------------------------------------
@@ -392,7 +392,7 @@ INSERT INTO `presensi_siswa` (`id`, `kelas_mapel_id`, `siswa_id`, `tanggal`, `pe
 
 CREATE TABLE `role_permissions` (
   `id` bigint(20) UNSIGNED NOT NULL,
-  `role` enum('admin','tendik','siswa') NOT NULL,
+  `role` enum('admin','pengajar','siswa') NOT NULL,
   `permission_id` bigint(20) UNSIGNED NOT NULL,
   `can_create` tinyint(1) DEFAULT 0,
   `can_read` tinyint(1) DEFAULT 0,
@@ -423,12 +423,12 @@ INSERT INTO `role_permissions` (`id`, `role`, `permission_id`, `can_create`, `ca
 (16, 'admin', 8, 1, 1, 1, 1),
 (17, 'admin', 7, 1, 1, 1, 1),
 (18, 'admin', 2, 1, 1, 1, 1),
-(33, 'tendik', 15, 1, 1, 1, 0),
-(34, 'tendik', 10, 1, 1, 1, 0),
-(35, 'tendik', 13, 1, 1, 1, 0),
-(36, 'tendik', 12, 1, 1, 1, 0),
-(37, 'tendik', 11, 1, 1, 1, 0),
-(38, 'tendik', 14, 1, 1, 1, 0),
+(33, 'pengajar', 15, 1, 1, 1, 0),
+(34, 'pengajar', 10, 1, 1, 1, 0),
+(35, 'pengajar', 13, 1, 1, 1, 0),
+(36, 'pengajar', 12, 1, 1, 1, 0),
+(37, 'pengajar', 11, 1, 1, 1, 0),
+(38, 'pengajar', 14, 1, 1, 1, 0),
 (40, 'siswa', 10, 0, 1, 0, 0),
 (41, 'siswa', 13, 0, 1, 0, 0),
 (42, 'siswa', 11, 0, 1, 0, 0),
@@ -545,9 +545,9 @@ ALTER TABLE `admin`
 --
 ALTER TABLE `izin_pengajar`
   ADD PRIMARY KEY (`id`),
-  ADD KEY `tendik_id` (`pengajar_id`),
   ADD KEY `kelas_mapel_id` (`kelas_mapel_id`),
-  ADD KEY `disetujui_oleh` (`disetujui_oleh`);
+  ADD KEY `disetujui_oleh` (`disetujui_oleh`),
+  ADD KEY `pengajar_id` (`pengajar_id`);
 
 --
 -- Indexes for table `izin_siswa`
@@ -580,8 +580,8 @@ ALTER TABLE `kelas_mapel`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `kelas_id` (`kelas_id`,`mapel_id`,`tahun_ajaran_id`),
   ADD KEY `mapel_id` (`mapel_id`),
-  ADD KEY `tendik_id` (`pengajar_id`),
-  ADD KEY `tahun_ajaran_id` (`tahun_ajaran_id`);
+  ADD KEY `tahun_ajaran_id` (`tahun_ajaran_id`),
+  ADD KEY `pengajar_id` (`pengajar_id`);
 
 --
 -- Indexes for table `mata_pelajaran`
@@ -629,7 +629,7 @@ ALTER TABLE `pengumpulan`
 ALTER TABLE `penilaian`
   ADD PRIMARY KEY (`id`),
   ADD KEY `kelas_mapel_id` (`kelas_mapel_id`),
-  ADD KEY `tendik_id` (`pengajar_id`);
+  ADD KEY `pengajar_id` (`pengajar_id`);
 
 --
 -- Indexes for table `permissions`
@@ -643,7 +643,7 @@ ALTER TABLE `permissions`
 --
 ALTER TABLE `presensi_pengajar`
   ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `tendik_id` (`pengajar_id`,`kelas_mapel_id`,`tanggal`),
+  ADD UNIQUE KEY `pengajar_id` (`pengajar_id`,`kelas_mapel_id`,`tanggal`),
   ADD KEY `kelas_mapel_id` (`kelas_mapel_id`);
 
 --
