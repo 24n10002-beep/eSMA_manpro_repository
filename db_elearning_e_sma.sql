@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Nov 18, 2026 at 01:43 AM
+-- Generation Time: Nov 28, 2026 at 09:08 AM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -43,12 +43,12 @@ INSERT INTO `admin` (`id`, `user_id`, `jabatan`) VALUES
 -- --------------------------------------------------------
 
 --
--- Table structure for table `izin_siswa`
+-- Table structure for table `izin_pengajar`
 --
 
-CREATE TABLE `izin_siswa` (
+CREATE TABLE `izin_pengajar` (
   `id` bigint(20) UNSIGNED NOT NULL,
-  `siswa_id` bigint(20) UNSIGNED NOT NULL,
+  `pengajar_id` bigint(20) UNSIGNED NOT NULL,
   `kelas_mapel_id` bigint(20) UNSIGNED DEFAULT NULL,
   `tanggal_mulai` date NOT NULL,
   `tanggal_selesai` date NOT NULL,
@@ -63,12 +63,12 @@ CREATE TABLE `izin_siswa` (
 -- --------------------------------------------------------
 
 --
--- Table structure for table `izin_tendik`
+-- Table structure for table `izin_siswa`
 --
 
-CREATE TABLE `izin_tendik` (
+CREATE TABLE `izin_siswa` (
   `id` bigint(20) UNSIGNED NOT NULL,
-  `tendik_id` bigint(20) UNSIGNED NOT NULL,
+  `siswa_id` bigint(20) UNSIGNED NOT NULL,
   `kelas_mapel_id` bigint(20) UNSIGNED DEFAULT NULL,
   `tanggal_mulai` date NOT NULL,
   `tanggal_selesai` date NOT NULL,
@@ -98,7 +98,7 @@ CREATE TABLE `jurusan` (
 --
 
 INSERT INTO `jurusan` (`id`, `kode_jurusan`, `nama_jurusan`, `keterangan`) VALUES
-(1, '01', 'IPA', 'Ilmu Alam (Matematika, Fisika, Kimia, Biologi)'),
+(1, '01', 'MIPA/IPA', 'Ilmu Alam (Matematika, Fisika, Kimia, Biologi)'),
 (2, '02', 'IPS', 'Ilmu Sosial (Sejarah, Sosiologi, Geografi dan Bahasa)');
 
 -- --------------------------------------------------------
@@ -114,6 +114,30 @@ CREATE TABLE `kelas` (
   `tingkat` enum('X','XI','XII') NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+--
+-- Dumping data for table `kelas`
+--
+
+INSERT INTO `kelas` (`id`, `jurusan_id`, `nama_kelas`, `tingkat`) VALUES
+(2, 1, 'X-MIPA-1', 'X'),
+(3, 1, 'X-MIPA-2', 'X'),
+(4, 1, 'X-MIPA-3', 'X'),
+(9, 1, 'XI-MIPA-1', 'XI'),
+(10, 1, 'XI-MIPA-2', 'XI'),
+(11, 1, 'XI-MIPA-3', 'XI'),
+(15, 1, 'XII-MIPA-1', 'XII'),
+(16, 1, 'XII-MIPA-2', 'XII'),
+(17, 1, 'XII-MIPA-3', 'XII'),
+(5, 2, 'X-IPS-1', 'X'),
+(6, 2, 'X-IPS-2', 'X'),
+(8, 2, 'X-IPS-3', 'X'),
+(12, 2, 'XI-IPS-1', 'XI'),
+(13, 2, 'XI-IPS-2', 'XI'),
+(14, 2, 'XI-IPS-3', 'XI'),
+(18, 2, 'XII-IPS-1', 'XII'),
+(19, 2, 'XII-IPS-2', 'XII'),
+(20, 2, 'XII-IPS-3', 'XII');
+
 -- --------------------------------------------------------
 
 --
@@ -124,9 +148,17 @@ CREATE TABLE `kelas_mapel` (
   `id` bigint(20) UNSIGNED NOT NULL,
   `kelas_id` bigint(20) UNSIGNED NOT NULL,
   `mapel_id` bigint(20) UNSIGNED NOT NULL,
-  `tendik_id` bigint(20) UNSIGNED NOT NULL,
+  `pengajar_id` bigint(20) UNSIGNED NOT NULL,
   `tahun_ajaran_id` bigint(20) UNSIGNED NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `kelas_mapel`
+--
+
+INSERT INTO `kelas_mapel` (`id`, `kelas_id`, `mapel_id`, `pengajar_id`, `tahun_ajaran_id`) VALUES
+(1, 2, 1, 1, 1),
+(2, 2, 3, 1, 1);
 
 -- --------------------------------------------------------
 
@@ -168,6 +200,13 @@ CREATE TABLE `materi` (
   `tanggal_upload` datetime DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+--
+-- Dumping data for table `materi`
+--
+
+INSERT INTO `materi` (`id`, `kelas_mapel_id`, `judul`, `deskripsi`, `file_materi`, `link_video`, `tanggal_upload`) VALUES
+(1, 1, 'Relativitas Albert Einstein', 'E=MC2', '', 'https://youtu.be/WlHhYzqrM1E?si=Z1TTuFDhiG4JOWEx', '2026-11-26 14:14:21');
+
 -- --------------------------------------------------------
 
 --
@@ -185,6 +224,28 @@ CREATE TABLE `nilai` (
   `semester` enum('ganjil','genap') NOT NULL,
   `tahun_ajaran_id` bigint(20) UNSIGNED NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `pengajar`
+--
+
+CREATE TABLE `pengajar` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `user_id` bigint(20) UNSIGNED NOT NULL,
+  `nip` varchar(30) DEFAULT NULL,
+  `jabatan` varchar(100) DEFAULT NULL,
+  `jenis_kelamin` enum('L','P') DEFAULT NULL,
+  `alamat` text DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `pengajar`
+--
+
+INSERT INTO `pengajar` (`id`, `user_id`, `nip`, `jabatan`, `jenis_kelamin`, `alamat`) VALUES
+(1, 5, '0021234564', 'Pengajar', 'L', 'AYAM X/NO. 17');
 
 -- --------------------------------------------------------
 
@@ -213,7 +274,7 @@ CREATE TABLE `pengumpulan` (
 CREATE TABLE `penilaian` (
   `id` bigint(20) UNSIGNED NOT NULL,
   `kelas_mapel_id` bigint(20) UNSIGNED NOT NULL,
-  `tendik_id` bigint(20) UNSIGNED NOT NULL,
+  `pengajar_id` bigint(20) UNSIGNED NOT NULL,
   `jenis` enum('tugas','UTS','UAS') NOT NULL,
   `judul` varchar(200) NOT NULL,
   `deskripsi` text DEFAULT NULL,
@@ -223,6 +284,13 @@ CREATE TABLE `penilaian` (
   `bobot` decimal(5,2) DEFAULT 0.00,
   `status` enum('draft','aktif','ditutup') DEFAULT 'draft'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `penilaian`
+--
+
+INSERT INTO `penilaian` (`id`, `kelas_mapel_id`, `pengajar_id`, `jenis`, `judul`, `deskripsi`, `file_soal`, `tanggal_mulai`, `deadline`, `bobot`, `status`) VALUES
+(1, 2, 1, 'tugas', 'Tugas Matematika', 'Tahun 2026, Umur A adalah 53. B lahir sejak tahun 2013. \r\n1. Tahun berapakah A lahir?\r\n2. Umur berapakah B di tahun 2026?', '', '2026-11-27 08:00:00', '2026-11-27 20:00:00', 0.00, 'aktif');
 
 -- --------------------------------------------------------
 
@@ -266,6 +334,31 @@ INSERT INTO `permissions` (`id`, `nama_modul`, `can_create`, `can_read`, `can_up
 -- --------------------------------------------------------
 
 --
+-- Table structure for table `presensi_pengajar`
+--
+
+CREATE TABLE `presensi_pengajar` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `pengajar_id` bigint(20) UNSIGNED NOT NULL,
+  `kelas_mapel_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `tanggal` date NOT NULL,
+  `jam_masuk` time DEFAULT NULL,
+  `jam_keluar` time DEFAULT NULL,
+  `status` enum('hadir','izin','sakit','alpa') NOT NULL,
+  `keterangan` text DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `presensi_pengajar`
+--
+
+INSERT INTO `presensi_pengajar` (`id`, `pengajar_id`, `kelas_mapel_id`, `tanggal`, `jam_masuk`, `jam_keluar`, `status`, `keterangan`) VALUES
+(1, 1, 1, '2026-11-26', '10:28:48', '17:41:00', 'hadir', 'Absen Mandiri'),
+(2, 1, 2, '2026-11-27', '07:03:39', NULL, 'hadir', 'Absen Mandiri');
+
+-- --------------------------------------------------------
+
+--
 -- Table structure for table `presensi_siswa`
 --
 
@@ -283,22 +376,13 @@ CREATE TABLE `presensi_siswa` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- --------------------------------------------------------
-
 --
--- Table structure for table `presensi_tendik`
+-- Dumping data for table `presensi_siswa`
 --
 
-CREATE TABLE `presensi_tendik` (
-  `id` bigint(20) UNSIGNED NOT NULL,
-  `tendik_id` bigint(20) UNSIGNED NOT NULL,
-  `kelas_mapel_id` bigint(20) UNSIGNED DEFAULT NULL,
-  `tanggal` date NOT NULL,
-  `jam_masuk` time DEFAULT NULL,
-  `jam_keluar` time DEFAULT NULL,
-  `status` enum('hadir','izin','sakit','alpa') NOT NULL,
-  `keterangan` text DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+INSERT INTO `presensi_siswa` (`id`, `kelas_mapel_id`, `siswa_id`, `tanggal`, `pertemuan`, `jam_mulai`, `jam_selesai`, `status`, `keterangan`, `dicatat_oleh`, `created_at`) VALUES
+(1, 1, 1, '2026-11-26', 1, '08:25:07', NULL, 'hadir', 'Presensi Mandiri Siswa', 1, '2026-11-26 07:25:07'),
+(2, 2, 1, '2026-11-27', NULL, '07:04:03', NULL, 'hadir', 'Presensi Mandiri Siswa', 1, '2026-11-27 06:04:03');
 
 -- --------------------------------------------------------
 
@@ -391,6 +475,13 @@ CREATE TABLE `siswa_kelas` (
   `status` enum('aktif','pindah','lulus') DEFAULT 'aktif'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+--
+-- Dumping data for table `siswa_kelas`
+--
+
+INSERT INTO `siswa_kelas` (`id`, `siswa_id`, `kelas_id`, `tahun_ajaran_id`, `tanggal_masuk`, `status`) VALUES
+(2, 1, 2, 1, '2026-07-20', 'aktif');
+
 -- --------------------------------------------------------
 
 --
@@ -405,27 +496,12 @@ CREATE TABLE `tahun_ajaran` (
   `status` enum('aktif','selesai') DEFAULT 'aktif'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- --------------------------------------------------------
-
 --
--- Table structure for table `tendik`
+-- Dumping data for table `tahun_ajaran`
 --
 
-CREATE TABLE `tendik` (
-  `id` bigint(20) UNSIGNED NOT NULL,
-  `user_id` bigint(20) UNSIGNED NOT NULL,
-  `nip` varchar(30) DEFAULT NULL,
-  `jabatan` varchar(100) DEFAULT NULL,
-  `jenis_kelamin` enum('L','P') DEFAULT NULL,
-  `alamat` text DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
---
--- Dumping data for table `tendik`
---
-
-INSERT INTO `tendik` (`id`, `user_id`, `nip`, `jabatan`, `jenis_kelamin`, `alamat`) VALUES
-(1, 5, '0021234564', 'Pengajar', 'L', 'AYAM X/NO. 17');
+INSERT INTO `tahun_ajaran` (`id`, `nama`, `tanggal_mulai`, `tanggal_selesai`, `status`) VALUES
+(1, '2026-2027', '2026-07-20', '2027-06-25', 'aktif');
 
 -- --------------------------------------------------------
 
@@ -438,7 +514,7 @@ CREATE TABLE `users` (
   `nama` varchar(150) NOT NULL,
   `no_hp` varchar(20) NOT NULL,
   `password` varchar(255) NOT NULL,
-  `role` enum('admin','tendik','siswa') NOT NULL,
+  `role` enum('admin','pengajar','siswa') NOT NULL,
   `status` enum('aktif','nonaktif') DEFAULT 'aktif',
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
@@ -451,7 +527,7 @@ CREATE TABLE `users` (
 INSERT INTO `users` (`id`, `nama`, `no_hp`, `password`, `role`, `status`, `created_at`, `updated_at`) VALUES
 (3, 'Kepala Sekolah SMA', '01234567891', '$2y$10$BGlWQUf0mXq/1NtIhPrBzOsqjBfDFOGYILSo2fbDMxj0CiTJdyM56', 'admin', 'aktif', '2026-11-17 11:26:10', '2026-11-17 11:26:10'),
 (4, 'Nauval Liem', '0898989898989', '$2y$10$H.G70pbBTCnXSHV1x35nSukQEVxnFWc/JuOjO/8F8ytozNuzQ.qzi', 'siswa', 'aktif', '2026-11-17 11:41:24', '2026-11-17 11:42:28'),
-(5, 'Daniel Rahmantoro', '054321987654', '$2y$10$izWFl78mXvGcaeCG4r/si.QXNwCAEKz0uJEc2o8McqZtULYWtCz4a', 'tendik', 'aktif', '2026-11-17 11:52:42', '2026-11-17 11:52:42');
+(5, 'Daniel Rahmantoro', '054321987654', '$2y$10$izWFl78mXvGcaeCG4r/si.QXNwCAEKz0uJEc2o8McqZtULYWtCz4a', 'pengajar', 'aktif', '2026-11-17 11:52:42', '2026-11-27 09:44:58');
 
 --
 -- Indexes for dumped tables
@@ -465,20 +541,20 @@ ALTER TABLE `admin`
   ADD UNIQUE KEY `user_id` (`user_id`);
 
 --
+-- Indexes for table `izin_pengajar`
+--
+ALTER TABLE `izin_pengajar`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `tendik_id` (`pengajar_id`),
+  ADD KEY `kelas_mapel_id` (`kelas_mapel_id`),
+  ADD KEY `disetujui_oleh` (`disetujui_oleh`);
+
+--
 -- Indexes for table `izin_siswa`
 --
 ALTER TABLE `izin_siswa`
   ADD PRIMARY KEY (`id`),
   ADD KEY `siswa_id` (`siswa_id`),
-  ADD KEY `kelas_mapel_id` (`kelas_mapel_id`),
-  ADD KEY `disetujui_oleh` (`disetujui_oleh`);
-
---
--- Indexes for table `izin_tendik`
---
-ALTER TABLE `izin_tendik`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `tendik_id` (`tendik_id`),
   ADD KEY `kelas_mapel_id` (`kelas_mapel_id`),
   ADD KEY `disetujui_oleh` (`disetujui_oleh`);
 
@@ -494,6 +570,7 @@ ALTER TABLE `jurusan`
 --
 ALTER TABLE `kelas`
   ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `uk_kelas` (`jurusan_id`,`tingkat`,`nama_kelas`),
   ADD KEY `jurusan_id` (`jurusan_id`);
 
 --
@@ -503,7 +580,7 @@ ALTER TABLE `kelas_mapel`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `kelas_id` (`kelas_id`,`mapel_id`,`tahun_ajaran_id`),
   ADD KEY `mapel_id` (`mapel_id`),
-  ADD KEY `tendik_id` (`tendik_id`),
+  ADD KEY `tendik_id` (`pengajar_id`),
   ADD KEY `tahun_ajaran_id` (`tahun_ajaran_id`);
 
 --
@@ -531,6 +608,14 @@ ALTER TABLE `nilai`
   ADD KEY `tahun_ajaran_id` (`tahun_ajaran_id`);
 
 --
+-- Indexes for table `pengajar`
+--
+ALTER TABLE `pengajar`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `user_id` (`user_id`),
+  ADD UNIQUE KEY `nip` (`nip`);
+
+--
 -- Indexes for table `pengumpulan`
 --
 ALTER TABLE `pengumpulan`
@@ -544,7 +629,7 @@ ALTER TABLE `pengumpulan`
 ALTER TABLE `penilaian`
   ADD PRIMARY KEY (`id`),
   ADD KEY `kelas_mapel_id` (`kelas_mapel_id`),
-  ADD KEY `tendik_id` (`tendik_id`);
+  ADD KEY `tendik_id` (`pengajar_id`);
 
 --
 -- Indexes for table `permissions`
@@ -554,6 +639,14 @@ ALTER TABLE `permissions`
   ADD UNIQUE KEY `nama_modul` (`nama_modul`);
 
 --
+-- Indexes for table `presensi_pengajar`
+--
+ALTER TABLE `presensi_pengajar`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `tendik_id` (`pengajar_id`,`kelas_mapel_id`,`tanggal`),
+  ADD KEY `kelas_mapel_id` (`kelas_mapel_id`);
+
+--
 -- Indexes for table `presensi_siswa`
 --
 ALTER TABLE `presensi_siswa`
@@ -561,14 +654,6 @@ ALTER TABLE `presensi_siswa`
   ADD UNIQUE KEY `kelas_mapel_id` (`kelas_mapel_id`,`siswa_id`,`tanggal`,`pertemuan`),
   ADD KEY `siswa_id` (`siswa_id`),
   ADD KEY `dicatat_oleh` (`dicatat_oleh`);
-
---
--- Indexes for table `presensi_tendik`
---
-ALTER TABLE `presensi_tendik`
-  ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `tendik_id` (`tendik_id`,`kelas_mapel_id`,`tanggal`),
-  ADD KEY `kelas_mapel_id` (`kelas_mapel_id`);
 
 --
 -- Indexes for table `role_permissions`
@@ -603,14 +688,6 @@ ALTER TABLE `tahun_ajaran`
   ADD PRIMARY KEY (`id`);
 
 --
--- Indexes for table `tendik`
---
-ALTER TABLE `tendik`
-  ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `user_id` (`user_id`),
-  ADD UNIQUE KEY `nip` (`nip`);
-
---
 -- Indexes for table `users`
 --
 ALTER TABLE `users`
@@ -628,15 +705,15 @@ ALTER TABLE `admin`
   MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
--- AUTO_INCREMENT for table `izin_siswa`
+-- AUTO_INCREMENT for table `izin_pengajar`
 --
-ALTER TABLE `izin_siswa`
+ALTER TABLE `izin_pengajar`
   MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `izin_tendik`
+-- AUTO_INCREMENT for table `izin_siswa`
 --
-ALTER TABLE `izin_tendik`
+ALTER TABLE `izin_siswa`
   MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
 
 --
@@ -649,13 +726,13 @@ ALTER TABLE `jurusan`
 -- AUTO_INCREMENT for table `kelas`
 --
 ALTER TABLE `kelas`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=21;
 
 --
 -- AUTO_INCREMENT for table `kelas_mapel`
 --
 ALTER TABLE `kelas_mapel`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- AUTO_INCREMENT for table `mata_pelajaran`
@@ -667,13 +744,19 @@ ALTER TABLE `mata_pelajaran`
 -- AUTO_INCREMENT for table `materi`
 --
 ALTER TABLE `materi`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT for table `nilai`
 --
 ALTER TABLE `nilai`
   MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `pengajar`
+--
+ALTER TABLE `pengajar`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT for table `pengumpulan`
@@ -685,7 +768,7 @@ ALTER TABLE `pengumpulan`
 -- AUTO_INCREMENT for table `penilaian`
 --
 ALTER TABLE `penilaian`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT for table `permissions`
@@ -694,16 +777,16 @@ ALTER TABLE `permissions`
   MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=19;
 
 --
+-- AUTO_INCREMENT for table `presensi_pengajar`
+--
+ALTER TABLE `presensi_pengajar`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+
+--
 -- AUTO_INCREMENT for table `presensi_siswa`
 --
 ALTER TABLE `presensi_siswa`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `presensi_tendik`
---
-ALTER TABLE `presensi_tendik`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- AUTO_INCREMENT for table `role_permissions`
@@ -721,18 +804,12 @@ ALTER TABLE `siswa`
 -- AUTO_INCREMENT for table `siswa_kelas`
 --
 ALTER TABLE `siswa_kelas`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- AUTO_INCREMENT for table `tahun_ajaran`
 --
 ALTER TABLE `tahun_ajaran`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `tendik`
---
-ALTER TABLE `tendik`
   MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
@@ -752,20 +829,20 @@ ALTER TABLE `admin`
   ADD CONSTRAINT `admin_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`);
 
 --
+-- Constraints for table `izin_pengajar`
+--
+ALTER TABLE `izin_pengajar`
+  ADD CONSTRAINT `izin_pengajar_ibfk_1` FOREIGN KEY (`pengajar_id`) REFERENCES `pengajar` (`id`),
+  ADD CONSTRAINT `izin_pengajar_ibfk_2` FOREIGN KEY (`kelas_mapel_id`) REFERENCES `kelas_mapel` (`id`),
+  ADD CONSTRAINT `izin_pengajar_ibfk_3` FOREIGN KEY (`disetujui_oleh`) REFERENCES `admin` (`id`);
+
+--
 -- Constraints for table `izin_siswa`
 --
 ALTER TABLE `izin_siswa`
   ADD CONSTRAINT `izin_siswa_ibfk_1` FOREIGN KEY (`siswa_id`) REFERENCES `siswa` (`id`),
   ADD CONSTRAINT `izin_siswa_ibfk_2` FOREIGN KEY (`kelas_mapel_id`) REFERENCES `kelas_mapel` (`id`),
-  ADD CONSTRAINT `izin_siswa_ibfk_3` FOREIGN KEY (`disetujui_oleh`) REFERENCES `tendik` (`id`);
-
---
--- Constraints for table `izin_tendik`
---
-ALTER TABLE `izin_tendik`
-  ADD CONSTRAINT `izin_tendik_ibfk_1` FOREIGN KEY (`tendik_id`) REFERENCES `tendik` (`id`),
-  ADD CONSTRAINT `izin_tendik_ibfk_2` FOREIGN KEY (`kelas_mapel_id`) REFERENCES `kelas_mapel` (`id`),
-  ADD CONSTRAINT `izin_tendik_ibfk_3` FOREIGN KEY (`disetujui_oleh`) REFERENCES `admin` (`id`);
+  ADD CONSTRAINT `izin_siswa_ibfk_3` FOREIGN KEY (`disetujui_oleh`) REFERENCES `pengajar` (`id`);
 
 --
 -- Constraints for table `kelas`
@@ -779,7 +856,7 @@ ALTER TABLE `kelas`
 ALTER TABLE `kelas_mapel`
   ADD CONSTRAINT `kelas_mapel_ibfk_1` FOREIGN KEY (`kelas_id`) REFERENCES `kelas` (`id`),
   ADD CONSTRAINT `kelas_mapel_ibfk_2` FOREIGN KEY (`mapel_id`) REFERENCES `mata_pelajaran` (`id`),
-  ADD CONSTRAINT `kelas_mapel_ibfk_3` FOREIGN KEY (`tendik_id`) REFERENCES `tendik` (`id`),
+  ADD CONSTRAINT `kelas_mapel_ibfk_3` FOREIGN KEY (`pengajar_id`) REFERENCES `pengajar` (`id`),
   ADD CONSTRAINT `kelas_mapel_ibfk_4` FOREIGN KEY (`tahun_ajaran_id`) REFERENCES `tahun_ajaran` (`id`);
 
 --
@@ -803,6 +880,12 @@ ALTER TABLE `nilai`
   ADD CONSTRAINT `nilai_ibfk_3` FOREIGN KEY (`tahun_ajaran_id`) REFERENCES `tahun_ajaran` (`id`);
 
 --
+-- Constraints for table `pengajar`
+--
+ALTER TABLE `pengajar`
+  ADD CONSTRAINT `pengajar_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`);
+
+--
 -- Constraints for table `pengumpulan`
 --
 ALTER TABLE `pengumpulan`
@@ -814,7 +897,14 @@ ALTER TABLE `pengumpulan`
 --
 ALTER TABLE `penilaian`
   ADD CONSTRAINT `penilaian_ibfk_1` FOREIGN KEY (`kelas_mapel_id`) REFERENCES `kelas_mapel` (`id`),
-  ADD CONSTRAINT `penilaian_ibfk_2` FOREIGN KEY (`tendik_id`) REFERENCES `tendik` (`id`);
+  ADD CONSTRAINT `penilaian_ibfk_2` FOREIGN KEY (`pengajar_id`) REFERENCES `pengajar` (`id`);
+
+--
+-- Constraints for table `presensi_pengajar`
+--
+ALTER TABLE `presensi_pengajar`
+  ADD CONSTRAINT `presensi_pengajar_ibfk_1` FOREIGN KEY (`pengajar_id`) REFERENCES `pengajar` (`id`),
+  ADD CONSTRAINT `presensi_pengajar_ibfk_2` FOREIGN KEY (`kelas_mapel_id`) REFERENCES `kelas_mapel` (`id`);
 
 --
 -- Constraints for table `presensi_siswa`
@@ -822,14 +912,7 @@ ALTER TABLE `penilaian`
 ALTER TABLE `presensi_siswa`
   ADD CONSTRAINT `presensi_siswa_ibfk_1` FOREIGN KEY (`kelas_mapel_id`) REFERENCES `kelas_mapel` (`id`),
   ADD CONSTRAINT `presensi_siswa_ibfk_2` FOREIGN KEY (`siswa_id`) REFERENCES `siswa` (`id`),
-  ADD CONSTRAINT `presensi_siswa_ibfk_3` FOREIGN KEY (`dicatat_oleh`) REFERENCES `tendik` (`id`);
-
---
--- Constraints for table `presensi_tendik`
---
-ALTER TABLE `presensi_tendik`
-  ADD CONSTRAINT `presensi_tendik_ibfk_1` FOREIGN KEY (`tendik_id`) REFERENCES `tendik` (`id`),
-  ADD CONSTRAINT `presensi_tendik_ibfk_2` FOREIGN KEY (`kelas_mapel_id`) REFERENCES `kelas_mapel` (`id`);
+  ADD CONSTRAINT `presensi_siswa_ibfk_3` FOREIGN KEY (`dicatat_oleh`) REFERENCES `pengajar` (`id`);
 
 --
 -- Constraints for table `role_permissions`
@@ -850,12 +933,6 @@ ALTER TABLE `siswa_kelas`
   ADD CONSTRAINT `siswa_kelas_ibfk_1` FOREIGN KEY (`siswa_id`) REFERENCES `siswa` (`id`),
   ADD CONSTRAINT `siswa_kelas_ibfk_2` FOREIGN KEY (`kelas_id`) REFERENCES `kelas` (`id`),
   ADD CONSTRAINT `siswa_kelas_ibfk_3` FOREIGN KEY (`tahun_ajaran_id`) REFERENCES `tahun_ajaran` (`id`);
-
---
--- Constraints for table `tendik`
---
-ALTER TABLE `tendik`
-  ADD CONSTRAINT `tendik_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`);
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
