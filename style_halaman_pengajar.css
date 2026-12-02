@@ -1,0 +1,21 @@
+/* assets/css/style_halaman_pengajar.css */
+body {
+    background-color: #f0f7f4; /* Warna hijau sangat muda, membedakan dengan kepsek */
+}
+
+.card {
+    border-radius: 0.5rem;
+    border: none;
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+}
+
+.table-responsive {
+    background: #fff;
+    border-radius: 0.5rem;
+    padding: 1rem;
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+}
+
+.navbar.bg-success {
+    background-color: #198754 !important; /* Memastikan warna hijau konsisten */
+}
