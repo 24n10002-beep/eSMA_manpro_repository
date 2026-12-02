@@ -2,7 +2,7 @@
 // includes/functions.php
 
 function baseUrl($path = '') {
-    return '/kepsek_eSMA/' . ltrim($path, '/');
+    return '/Git_repository/kepsek_eSMA/' . ltrim($path, '/');
 }
 
 function sanitize($data) {

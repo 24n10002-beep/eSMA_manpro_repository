@@ -16,7 +16,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $status = $_POST['status'];
     $ket = trim($_POST['keterangan'] ?? '');
     $oleh = $_SESSION['kepsek_id'];
-    // Catatan: dicatat_oleh FK ke tendik. Jika kepsek mencatat, kita isi tendik yang mengajar mapel tsb.
+    // Catatan: dicatat_oleh FK ke pengajar. Jika kepsek mencatat, kita isi pengajar yang mengajar mapel tsb.
     $dosen = (int)($_POST['dicatat_oleh'] ?? 0);
     try {
         if ($mode === 'edit' && $id) {
@@ -45,11 +45,11 @@ if ($action === 'edit' && $id) {
 }
 
 $kmList = $pdo->query("
-    SELECT km.id, k.nama_kelas, k.tingkat, mp.nama_mapel, t.id AS tendik_id, u.nama AS guru
+    SELECT km.id, k.nama_kelas, k.tingkat, mp.nama_mapel, t.id AS pengajar_id, u.nama AS guru
     FROM kelas_mapel km
     JOIN kelas k ON k.id=km.kelas_id
     JOIN mata_pelajaran mp ON mp.id=km.mapel_id
-    JOIN tendik t ON t.id=km.tendik_id
+    JOIN pengajar t ON t.id=km.pengajar_id
     JOIN users u ON u.id=t.user_id
     ORDER BY k.nama_kelas, mp.nama_mapel
 ")->fetchAll();
@@ -63,7 +63,7 @@ $list = $pdo->query("
     JOIN kelas_mapel km ON km.id=p.kelas_mapel_id
     JOIN kelas k ON k.id=km.kelas_id
     JOIN mata_pelajaran mp ON mp.id=km.mapel_id
-    LEFT JOIN tendik t ON t.id=p.dicatat_oleh
+    LEFT JOIN pengajar t ON t.id=p.dicatat_oleh
     LEFT JOIN users ug ON ug.id=t.user_id
     ORDER BY p.tanggal DESC, p.id DESC
 ")->fetchAll();
@@ -81,9 +81,9 @@ include __DIR__ . '/../includes/header.php';
                     <input type="hidden" name="mode" value="<?= $edit?'edit':'add' ?>">
                     <input type="hidden" name="id" value="<?= $edit['id'] ?? 0 ?>">
                     <div class="mb-2"><label class="form-label">Kelas-Mapel</label>
-                        <select name="kelas_mapel_id" class="form-select" required onchange="setTendik(this)">
+                        <select name="kelas_mapel_id" class="form-select" required onchange="setpengajar(this)">
                             <?php foreach ($kmList as $k): ?>
-                                <option value="<?= $k['id'] ?>" data-tendik="<?= $k['tendik_id'] ?>" <?= ($edit['kelas_mapel_id']??0)==$k['id']?'selected':'' ?>>
+                                <option value="<?= $k['id'] ?>" data-pengajar="<?= $k['pengajar_id'] ?>" <?= ($edit['kelas_mapel_id']??0)==$k['id']?'selected':'' ?>>
                                     <?= sanitize($k['tingkat'].' '.$k['nama_kelas'].' - '.$k['nama_mapel'].' ('.$k['guru'].')') ?>
                                 </option>
                             <?php endforeach; ?>
@@ -148,13 +148,13 @@ include __DIR__ . '/../includes/header.php';
     </div>
 </div>
 <script>
-function setTendik(sel) {
-    const t = sel.options[sel.selectedIndex].dataset.tendik;
+function setpengajar(sel) {
+    const t = sel.options[sel.selectedIndex].dataset.pengajar;
     document.getElementById('dicatat_oleh').value = t || '';
 }
 document.addEventListener('DOMContentLoaded', () => {
     const sel = document.querySelector('select[name=kelas_mapel_id]');
-    if (sel) setTendik(sel);
+    if (sel) setpengajar(sel);
 });
 </script>
 <?php include __DIR__ . '/../includes/footer.php'; ?>

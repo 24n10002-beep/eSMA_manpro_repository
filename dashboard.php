@@ -5,14 +5,14 @@ requireKepsek();
 
 $stats = [];
 $stats['siswa']     = (int)$pdo->query("SELECT COUNT(*) FROM siswa")->fetchColumn();
-$stats['tendik']    = (int)$pdo->query("SELECT COUNT(*) FROM tendik")->fetchColumn();
+$stats['pengajar']    = (int)$pdo->query("SELECT COUNT(*) FROM pengajar")->fetchColumn();
 $stats['jurusan']   = (int)$pdo->query("SELECT COUNT(*) FROM jurusan")->fetchColumn();
 $stats['mapel']     = (int)$pdo->query("SELECT COUNT(*) FROM mata_pelajaran")->fetchColumn();
 $stats['kelas']     = (int)$pdo->query("SELECT COUNT(*) FROM kelas")->fetchColumn();
 $stats['penilaian'] = (int)$pdo->query("SELECT COUNT(*) FROM penilaian")->fetchColumn();
 
 $izinSiswaPending = (int)$pdo->query("SELECT COUNT(*) FROM izin_siswa WHERE status='menunggu'")->fetchColumn();
-$izinTendikPending = (int)$pdo->query("SELECT COUNT(*) FROM izin_tendik WHERE status='menunggu'")->fetchColumn();
+$izinpengajarPending = (int)$pdo->query("SELECT COUNT(*) FROM izin_pengajar WHERE status='menunggu'")->fetchColumn();
 
 $pageTitle = 'Dashboard';
 include __DIR__ . '/includes/header.php';
@@ -22,7 +22,7 @@ include __DIR__ . '/includes/header.php';
     <?php
     $cards = [
         ['Siswa', $stats['siswa'], 'bi-people', 'primary'],
-        ['Tendik', $stats['tendik'], 'bi-person-badge', 'success'],
+        ['pengajar', $stats['pengajar'], 'bi-person-badge', 'success'],
         ['Jurusan', $stats['jurusan'], 'bi-diagram-3', 'warning'],
         ['Mata Pelajaran', $stats['mapel'], 'bi-book', 'info'],
         ['Kelas', $stats['kelas'], 'bi-door-open', 'secondary'],
@@ -57,10 +57,10 @@ include __DIR__ . '/includes/header.php';
     </div>
     <div class="col-md-6">
         <div class="card shadow-sm">
-            <div class="card-header bg-white fw-bold">Permohonan Izin Tendik Menunggu</div>
+            <div class="card-header bg-white fw-bold">Permohonan Izin pengajar Menunggu</div>
             <div class="card-body">
-                <h2 class="text-warning"><?= $izinTendikPending ?></h2>
-                <a href="<?= baseUrl('tendik/cuti_tendik.php') ?>" class="btn btn-sm btn-outline-primary">Lihat</a>
+                <h2 class="text-warning"><?= $izinpengajarPending ?></h2>
+                <a href="<?= baseUrl('pengajar/cuti_pengajar.php') ?>" class="btn btn-sm btn-outline-primary">Lihat</a>
             </div>
         </div>
     </div>

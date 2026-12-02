@@ -32,7 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 if ($action === 'approve' && $id) {
     try {
-        // FK disetujui_oleh mengarah ke tendik -> kita isi null karena kepsek admin, atau isi tendik yang mengajar jika ada
+        // FK disetujui_oleh mengarah ke pengajar -> kita isi null karena kepsek admin, atau isi pengajar yang mengajar jika ada
         $pdo->prepare("UPDATE izin_siswa SET status='disetujui', disetujui_oleh=NULL WHERE id=?")->execute([$id]);
         flash('success','Izin disetujui.');
     } catch (Exception $e) { flash('error','Gagal: '.$e->getMessage()); }

@@ -67,7 +67,7 @@ $kelasMapel = $pdo->query("
     JOIN jurusan j ON j.id = k.jurusan_id
     JOIN mata_pelajaran mp ON mp.id = km.mapel_id
     JOIN jurusan j2 ON j2.id = mp.jurusan_id
-    JOIN tendik t ON t.id = km.tendik_id
+    JOIN pengajar t ON t.id = km.pengajar_id
     JOIN users u ON u.id = t.user_id
     JOIN tahun_ajaran ta ON ta.id = km.tahun_ajaran_id
     ORDER BY ta.id DESC, k.nama_kelas, mp.nama_mapel
@@ -122,49 +122,67 @@ include __DIR__ . '/../includes/header.php';
     <div class="col-md-8">
         <div class="card shadow-sm mb-3">
             <div class="card-header bg-white fw-bold">Daftar Penempatan Siswa</div>
-            <div class="table-responsive">
-                <table class="table table-sm table-striped mb-0">
-                    <thead><tr><th>#</th><th>Siswa</th><th>Kelas</th><th>Jurusan</th><th>Tahun</th><th>Status</th><th>Aksi</th><th>Jurusan Kelas</th>
-<th>Jurusan Mapel</th></tr></thead>
-                    <tbody>
-                    <?php foreach ($list as $i=>$r): ?>
-                        <tr>
-                            <td><?= $i+1 ?></td>
-                            <td><?= sanitize($r['siswa_nama']).' ('.$r['nis'].')' ?></td>
-                            <td><?= sanitize($r['tingkat'].' '.$r['nama_kelas']) ?></td>
-                            <td><?= sanitize($r['nama_jurusan']) ?></td>
-                            <td><?= sanitize($r['mapel_jurusan']) ?></td>
-                            <td><?= sanitize($r['tahun_ajaran']) ?></td>
-                            <td><?= $r['status'] ?></td>
-                            <td>
-                                <a href="?action=edit&id=<?= $r['id'] ?>" class="btn btn-sm btn-warning">Edit</a>
-                                <a href="?action=delete&id=<?= $r['id'] ?>" class="btn btn-sm btn-danger" onclick="return confirm('Hapus?')">Hapus</a>
-                            </td>
-                        </tr>
-                    <?php endforeach; ?>
-                    </tbody>
-                </table>
-            </div>
-        </div>
+<div class="table-responsive">
+    <table class="table table-sm table-striped mb-0 text-nowrap">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Siswa</th>
+                <th>Kelas</th>
+                <th>Jurusan</th>
+                <th>Tahun</th>
+                <th>Status</th>
+                <th>Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+        <?php foreach ($list as $i=>$r): ?>
+            <tr>
+                <td><?= $i+1 ?></td>
+                <td><?= sanitize($r['siswa_nama']).' ('.$r['nis'].')' ?></td>
+                <td><?= sanitize($r['tingkat'].' '.$r['nama_kelas']) ?></td>
+                <td><?= sanitize($r['nama_jurusan']) ?></td>
+                <td><?= sanitize($r['tahun_ajaran']) ?></td>
+                <td><span class="badge bg-primary"><?= $r['status'] ?></span></td>
+                <td>
+                    <a href="?action=edit&id=<?= $r['id'] ?>" class="btn btn-sm btn-warning">Edit</a>
+                    <a href="?action=delete&id=<?= $r['id'] ?>" class="btn btn-sm btn-danger" onclick="return confirm('Hapus?')">Hapus</a>
+                </td>
+            </tr>
+        <?php endforeach; ?>
+        </tbody>
+    </table>
+</div>
         <div class="card shadow-sm">
-            <div class="card-header bg-white fw-bold">Mata Pelajaran Siswa (per Kelas)</div>
-            <div class="table-responsive">
-                <table class="table table-sm table-striped mb-0">
-                    <thead><tr><th>#</th><th>Kelas</th><th>Jurusan</th><th>Mapel</th><th>Guru</th><th>Tahun</th></tr></thead>
-                    <tbody>
-                    <?php foreach ($kelasMapel as $i=>$r): ?>
-                        <tr>
-                            <td><?= $i+1 ?></td>
-                            <td><?= sanitize($r['tingkat'].' '.$r['nama_kelas']) ?></td>
-                            <td><?= sanitize($r['nama_jurusan']) ?></td>
-                            <td><?= sanitize($r['nama_mapel']) ?></td>
-                            <td><?= sanitize($r['guru_nama']) ?></td>
-                            <td><?= sanitize($r['tahun_ajaran']) ?></td>
-                        </tr>
-                    <?php endforeach; ?>
-                    </tbody>
-                </table>
-            </div>
+            <div class="card-header bg-white fw-bold mt-3">Mata Pelajaran Siswa (per Kelas)</div>
+<div class="table-responsive">
+    <table class="table table-sm table-striped mb-0 text-nowrap">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Kelas</th>
+                <th>Jurusan Kelas</th>
+                <th>Mapel</th>
+                <th>Jurusan Mapel</th> <!-- Kolom Tambahan -->
+                <th>Guru</th>
+                <th>Tahun</th>
+            </tr>
+        </thead>
+        <tbody>
+        <?php foreach ($kelasMapel as $i=>$r): ?>
+            <tr>
+                <td><?= $i+1 ?></td>
+                <td><?= sanitize($r['tingkat'].' '.$r['nama_kelas']) ?></td>
+                <td><?= sanitize($r['nama_jurusan']) ?></td>
+                <td><?= sanitize($r['nama_mapel']) ?></td>
+                <td><?= isset($r['mapel_jurusan']) ? sanitize($r['mapel_jurusan']) : '-' ?></td>
+                <td><?= sanitize($r['guru_nama']) ?></td>
+                <td><?= sanitize($r['tahun_ajaran']) ?></td>
+            </tr>
+        <?php endforeach; ?>
+        </tbody>
+    </table>
+</div>
         </div>
     </div>
 </div>

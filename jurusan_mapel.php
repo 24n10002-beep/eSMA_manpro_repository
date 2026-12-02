@@ -1,5 +1,5 @@
 <?php
-// tendik/jurusan_mapel.php
+// pengajar/jurusan_mapel.php
 require_once __DIR__ . '/../includes/auth.php';
 requireKepsek();
 
@@ -19,7 +19,7 @@ $sql = "
     JOIN kelas k ON k.id = km.kelas_id
     JOIN jurusan j ON j.id = k.jurusan_id
     JOIN mata_pelajaran mp ON mp.id = km.mapel_id
-    JOIN tendik t ON t.id = km.tendik_id
+    JOIN pengajar t ON t.id = km.pengajar_id
     JOIN users u ON u.id = t.user_id
     JOIN tahun_ajaran ta ON ta.id = km.tahun_ajaran_id
     ORDER BY j.nama_jurusan ASC, k.tingkat ASC, k.nama_kelas ASC, mp.nama_mapel ASC
@@ -40,14 +40,14 @@ include __DIR__ . '/../includes/header.php';
 ?>
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h4>Struktur Jurusan, Kelas & Mata Pelajaran</h4>
-    <a href="<?= baseUrl('tendik/kelas_mapel_tendik.php') ?>" class="btn btn-primary btn-sm">
+    <a href="<?= baseUrl('pengajar/kelas_mapel_pengajar.php') ?>" class="btn btn-primary btn-sm">
         <i class="bi bi-plus-circle"></i> Tambah Penugasan Baru
     </a>
 </div>
-<p class="text-muted">Halaman ini menampilkan daftar jurusan, kelas, mata pelajaran, dan tendik/guru yang mengampu.</p>
+<p class="text-muted">Halaman ini menampilkan daftar jurusan, kelas, mata pelajaran, dan pengajar/guru yang mengampu.</p>
 
 <?php if (empty($struktur)): ?>
-    <div class="alert alert-info">Belum ada data penugasan tendik ke mata pelajaran.</div>
+    <div class="alert alert-info">Belum ada data penugasan pengajar ke mata pelajaran.</div>
 <?php endif; ?>
 
 <div class="row">

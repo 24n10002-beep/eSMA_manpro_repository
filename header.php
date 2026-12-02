@@ -55,18 +55,18 @@ $currentPage = basename($_SERVER['PHP_SELF']);
                 </li>
                 <li class="nav-item dropdown">
     <a class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
-        <i class="bi bi-person-badge"></i> Manajemen Tendik
+        <i class="bi bi-person-badge"></i> Manajemen pengajar
     </a>
     <ul class="dropdown-menu">
-        <li><a class="dropdown-item" href="<?= baseUrl('tendik/data_tendik.php') ?>">Data Tendik</a></li>
-        <li><a class="dropdown-item" href="<?= baseUrl('tendik/kelas_mapel_tendik.php') ?>">Penugasan Tendik (Input)</a></li>
+        <li><a class="dropdown-item" href="<?= baseUrl('pengajar/data_pengajar.php') ?>">Data pengajar</a></li>
+        <li><a class="dropdown-item" href="<?= baseUrl('pengajar/kelas_mapel_pengajar.php') ?>">Penugasan pengajar (Input)</a></li>
         
         <!-- MENU BARU DI SINI -->
-        <li><a class="dropdown-item" href="<?= baseUrl('tendik/jurusan_mapel.php') ?>">Struktur Jurusan & Mapel</a></li>
+        <li><a class="dropdown-item" href="<?= baseUrl('pengajar/jurusan_mapel.php') ?>">Struktur Jurusan & Mapel</a></li>
         
         <li><hr class="dropdown-divider"></li>
-<li><a class="dropdown-item" href="<?= baseUrl('tendik/presensi_tendik.php') ?>">Presensi Tendik</a></li>
-<li><a class="dropdown-item" href="<?= baseUrl('tendik/cuti_tendik.php') ?>">Cuti/Izin Tendik</a></li>
+<li><a class="dropdown-item" href="<?= baseUrl('pengajar/presensi_pengajar.php') ?>">Presensi pengajar</a></li>
+<li><a class="dropdown-item" href="<?= baseUrl('pengajar/cuti_pengajar.php') ?>">Cuti/Izin pengajar</a></li>
     </ul>
 </li>
             </ul>
