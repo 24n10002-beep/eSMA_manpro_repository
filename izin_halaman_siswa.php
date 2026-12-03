@@ -1,5 +1,5 @@
 <?php
-// izin_halaman_siswa.php - Pengajuan Izin / Sakit / Cuti Siswa
+// izin_halaman_siswa.php - Pengajuan Izin / Sakit Siswa
 require_once __DIR__ . '/includes/auth_halaman_siswa.php';
 requireSiswa();
 
@@ -9,7 +9,7 @@ $kelasId = $siswa['kelas_id'] ?? null;
 
 // PROSES PENGAJUAN IZIN
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $jenis = in_array($_POST['jenis'] ?? '', ['izin', 'sakit', 'cuti']) ? $_POST['jenis'] : 'izin';
+    $jenis = in_array($_POST['jenis'] ?? '', ['izin', 'sakit']) ? $_POST['jenis'] : 'izin';
     $tglMulai = $_POST['tanggal_mulai'] ?? '';
     $tglSelesai = $_POST['tanggal_selesai'] ?? '';
     $kelasMapelId = !empty($_POST['kelas_mapel_id']) ? (int)$_POST['kelas_mapel_id'] : null;
@@ -43,7 +43,7 @@ $stmtIzin = $pdo->prepare("
     FROM izin_siswa i
     LEFT JOIN kelas_mapel km ON km.id = i.kelas_mapel_id
     LEFT JOIN mata_pelajaran mp ON mp.id = km.mapel_id
-    LEFT JOIN tendik t ON t.id = i.disetujui_oleh
+    LEFT JOIN pengajar t ON t.id = i.disetujui_oleh
     LEFT JOIN users u ON u.id = t.user_id
     WHERE i.siswa_id = ?
     ORDER BY i.id DESC
@@ -65,14 +65,14 @@ if ($kelasId) {
     $mapelOptions = $stmtOpt->fetchAll();
 }
 
-$pageTitle = 'Pengajuan Izin / Cuti Siswa';
+$pageTitle = 'Pengajuan Izin Siswa';
 include __DIR__ . '/includes/header_halaman_siswa.php';
 ?>
 
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
-        <h4 class="fw-bold mb-1"><i class="bi bi-envelope-paper me-2 text-primary"></i>Pengajuan Izin / Cuti</h4>
-        <p class="text-muted small mb-0">Ajukan permohonan surat izin, sakit, atau cuti dan pantau status persetujuannya</p>
+        <h4 class="fw-bold mb-1"><i class="bi bi-envelope-paper me-2 text-primary"></i>Pengajuan Izin</h4>
+        <p class="text-muted small mb-0">Ajukan permohonan surat izin atau sakit dan pantau status persetujuannya</p>
     </div>
 </div>
 
@@ -92,7 +92,6 @@ include __DIR__ . '/includes/header_halaman_siswa.php';
                         <select name="jenis" class="form-select" required>
                             <option value="izin">Izin (Keperluan Keluarga / Acara Pribadi)</option>
                             <option value="sakit">Sakit (Kondisi Kesehatan)</option>
-                            <option value="cuti">Cuti Siswa</option>
                         </select>
                     </div>
 

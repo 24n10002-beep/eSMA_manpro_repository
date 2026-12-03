@@ -31,7 +31,7 @@ if ($kelasId) {
         FROM materi m
         JOIN kelas_mapel km ON km.id = m.kelas_mapel_id
         JOIN mata_pelajaran mp ON mp.id = km.mapel_id
-        JOIN tendik t ON t.id = km.tendik_id
+        JOIN pengajar t ON t.id = km.pengajar_id
         JOIN users u ON u.id = t.user_id
         WHERE km.kelas_id = ?
     ";

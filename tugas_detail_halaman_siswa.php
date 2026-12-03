@@ -19,7 +19,7 @@ $stmt = $pdo->prepare("
     FROM penilaian p
     JOIN kelas_mapel km ON km.id = p.kelas_mapel_id
     JOIN mata_pelajaran mp ON mp.id = km.mapel_id
-    JOIN tendik t ON t.id = km.tendik_id
+    JOIN pengajar t ON t.id = km.pengajar_id
     JOIN users u ON u.id = t.user_id
     WHERE p.id = ? AND km.kelas_id = ?
 ");
@@ -155,15 +155,15 @@ include __DIR__ . '/includes/header_halaman_siswa.php';
 
     <!-- Kolom Kanan: Lembar Jawaban & Status Pengumpulan -->
     <div class="col-lg-5">
-        <!-- Status Penilaian jika sudah dinilai guru -->
+        <!-- Status Penilaian jika sudah dinilai pengajar -->
         <?php if ($pengumpulan && $pengumpulan['status'] === 'dinilai'): ?>
             <div class="card shadow-sm border-success border-2 mb-4">
                 <div class="card-header bg-success text-white fw-bold d-flex justify-content-between align-items-center">
-                    <span><i class="bi bi-award-fill me-1"></i> Hasil Penilaian Guru</span>
+                    <span><i class="bi bi-award-fill me-1"></i> Hasil Penilaian Pengajar</span>
                     <span class="badge bg-white text-success fs-6"><?= $pengumpulan['nilai'] ?> / 100</span>
                 </div>
                 <div class="card-body">
-                    <h6 class="fw-bold text-muted small mb-1">Catatan / Komentar Guru:</h6>
+                    <h6 class="fw-bold text-muted small mb-1">Catatan / Komentar Pengajar:</h6>
                     <div class="p-3 bg-light rounded fst-italic text-dark">
                         <?= nl2br(sanitize($pengumpulan['catatan_guru'] ?: 'Tugas dinilai dengan baik tanpa catatan tambahan.')) ?>
                     </div>

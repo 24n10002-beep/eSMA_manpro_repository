@@ -32,7 +32,7 @@ if ($kelasId) {
         FROM penilaian p
         JOIN kelas_mapel km ON km.id = p.kelas_mapel_id
         JOIN mata_pelajaran mp ON mp.id = km.mapel_id
-        JOIN tendik t ON t.id = km.tendik_id
+        JOIN pengajar t ON t.id = km.pengajar_id
         JOIN users u ON u.id = t.user_id
         LEFT JOIN pengumpulan pg ON pg.penilaian_id = p.id AND pg.siswa_id = ?
         WHERE km.kelas_id = ? AND p.status != 'draft'
@@ -139,7 +139,7 @@ include __DIR__ . '/includes/header_halaman_siswa.php';
                         <th style="width: 5%;">#</th>
                         <th>Jenis</th>
                         <th>Judul & Mata Pelajaran</th>
-                        <th>Guru Pengampu</th>
+                        <th>Pengajar</th>
                         <th>Batas Waktu</th>
                         <th>Status Siswa</th>
                         <th>Nilai</th>

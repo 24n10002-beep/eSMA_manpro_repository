@@ -67,7 +67,7 @@ while ($r = $stmtRekap->fetch()) {
     $rekap[$r['status']] = (int)$r['jml'];
     $totalPresensi += (int)$r['jml'];
 }
-$persen = $totalPresensi > 0 ? round(($rekap['hadir'] / $totalPresensi) * 100, 1) : 100;
+$persen = $totalPresensi > 0 ? round(($rekap['hadir'] / $totalPresensi) * 100, 1) : 0;
 
 // Daftar Riwayat Presensi
 $sql = "
@@ -75,7 +75,7 @@ $sql = "
     FROM presensi_siswa ps
     JOIN kelas_mapel km ON km.id = ps.kelas_mapel_id
     JOIN mata_pelajaran mp ON mp.id = km.mapel_id
-    LEFT JOIN tendik t ON t.id = km.tendik_id
+    LEFT JOIN pengajar t ON t.id = km.pengajar_id
     LEFT JOIN users u ON u.id = t.user_id
     WHERE ps.siswa_id = ?
 ";
@@ -105,7 +105,7 @@ if ($kelasId) {
                (SELECT ps.status FROM presensi_siswa ps WHERE ps.kelas_mapel_id = km.id AND ps.siswa_id = ? AND ps.tanggal = CURDATE() LIMIT 1) AS status_today
         FROM kelas_mapel km
         JOIN mata_pelajaran mp ON mp.id = km.mapel_id
-        JOIN tendik t ON t.id = km.tendik_id
+        JOIN pengajar t ON t.id = km.pengajar_id
         JOIN users u ON u.id = t.user_id
         WHERE km.kelas_id = ?
     ");

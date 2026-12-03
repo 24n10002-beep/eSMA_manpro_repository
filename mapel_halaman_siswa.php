@@ -18,7 +18,7 @@ if ($kelasId) {
                (SELECT COUNT(*) FROM penilaian p WHERE p.kelas_mapel_id = km.id AND p.status = 'aktif') AS jml_tugas
         FROM kelas_mapel km
         JOIN mata_pelajaran mp ON mp.id = km.mapel_id
-        JOIN tendik t ON t.id = km.tendik_id
+        JOIN pengajar t ON t.id = km.pengajar_id
         JOIN users u ON u.id = t.user_id
         JOIN kelas k ON k.id = km.kelas_id
         JOIN jurusan j ON j.id = k.jurusan_id

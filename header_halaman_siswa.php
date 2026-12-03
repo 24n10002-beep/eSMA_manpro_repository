@@ -52,7 +52,7 @@ $currentPage = basename($_SERVER['PHP_SELF']);
                 </li>
                 <li class="nav-item">
                     <a class="nav-link <?= $currentPage == 'izin_halaman_siswa.php' ? 'active' : '' ?>" href="<?= baseUrl('izin_halaman_siswa.php') ?>">
-                        <i class="bi bi-envelope-paper"></i> Izin / Cuti
+                        <i class="bi bi-envelope-paper"></i> Izin
                     </a>
                 </li>
                 <li class="nav-item">

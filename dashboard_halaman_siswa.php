@@ -33,7 +33,7 @@ if ($kelasId) {
         FROM penilaian p
         JOIN kelas_mapel km ON km.id = p.kelas_mapel_id
         JOIN mata_pelajaran mp ON mp.id = km.mapel_id
-        JOIN tendik t ON t.id = km.tendik_id
+        JOIN pengajar t ON t.id = km.pengajar_id
         JOIN users u ON u.id = t.user_id
         LEFT JOIN pengumpulan pg ON pg.penilaian_id = p.id AND pg.siswa_id = ?
         WHERE km.kelas_id = ? AND p.status = 'aktif'
@@ -67,7 +67,7 @@ while ($row = $stmtPresensi->fetch()) {
     $stats['presensi_total'] += (int)$row['jml'];
 }
 $stats['presensi_hadir'] = $presensiCounts['hadir'];
-$persenHadir = $stats['presensi_total'] > 0 ? round(($stats['presensi_hadir'] / $stats['presensi_total']) * 100) : 100;
+$persenHadir = $stats['presensi_total'] > 0 ? round(($stats['presensi_hadir'] / $stats['presensi_total']) * 100) : 0;
 
 // Izin Siswa yang Sedang Menunggu
 $stmtIzin = $pdo->prepare("SELECT COUNT(*) FROM izin_siswa WHERE siswa_id = ? AND status = 'menunggu'");
@@ -82,7 +82,7 @@ if ($kelasId) {
         FROM materi m
         JOIN kelas_mapel km ON km.id = m.kelas_mapel_id
         JOIN mata_pelajaran mp ON mp.id = km.mapel_id
-        JOIN tendik t ON t.id = km.tendik_id
+        JOIN pengajar t ON t.id = km.pengajar_id
         JOIN users u ON u.id = t.user_id
         WHERE km.kelas_id = ?
         ORDER BY m.tanggal_upload DESC
@@ -192,7 +192,7 @@ include __DIR__ . '/includes/header_halaman_siswa.php';
             <div class="card-body">
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
-                        <div class="text-muted small">Izin / Cuti Menunggu</div>
+                        <div class="text-muted small">Izin Menunggu</div>
                         <div class="fs-3 fw-bold text-info"><?= $stats['izin_pending'] ?></div>
                     </div>
                     <i class="bi bi-envelope-paper fs-1 text-info opacity-25"></i>
@@ -343,7 +343,7 @@ include __DIR__ . '/includes/header_halaman_siswa.php';
                         <div class="progress-bar bg-warning" style="width: <?= ($presensiCounts['sakit'] / $stats['presensi_total']) * 100 ?>%" title="Sakit"></div>
                         <div class="progress-bar bg-danger" style="width: <?= ($presensiCounts['alpa'] / $stats['presensi_total']) * 100 ?>%" title="Alpa"></div>
                     <?php else: ?>
-                        <div class="progress-bar bg-secondary" style="width: 100%"></div>
+                        <div class="progress-bar bg-secondary-subtle" style="width: 0%"></div>
                     <?php endif; ?>
                 </div>
 
@@ -382,18 +382,18 @@ include __DIR__ . '/includes/header_halaman_siswa.php';
             </div>
         </div>
 
-        <!-- Status Izin / Cuti Terakhir -->
+        <!-- Status Izin Terakhir -->
         <div class="card shadow-sm mb-4">
             <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
                 <h6 class="fw-bold mb-0 text-primary">
-                    <i class="bi bi-envelope-paper me-1"></i> Izin / Cuti Terakhir
+                    <i class="bi bi-envelope-paper me-1"></i> Izin Terakhir
                 </h6>
                 <a href="<?= baseUrl('izin_halaman_siswa.php') ?>" class="btn btn-sm btn-outline-primary">Ajukan Izin</a>
             </div>
             <div class="card-body p-0">
                 <?php if (empty($riwayatIzin)): ?>
                     <div class="p-3 text-center text-muted small">
-                        Belum pernah mengajukan izin atau surat cuti.
+                        Belum pernah mengajukan surat izin atau sakit.
                     </div>
                 <?php else: ?>
                     <ul class="list-group list-group-flush small">

@@ -47,7 +47,7 @@ $stmtTugas = $pdo->prepare("
     JOIN penilaian p ON p.id = pg.penilaian_id
     JOIN kelas_mapel km ON km.id = p.kelas_mapel_id
     JOIN mata_pelajaran mp ON mp.id = km.mapel_id
-    JOIN tendik t ON t.id = km.tendik_id
+    JOIN pengajar t ON t.id = km.pengajar_id
     JOIN users u ON u.id = t.user_id
     WHERE pg.siswa_id = ? AND pg.status = 'dinilai'
     ORDER BY pg.tanggal_kumpul DESC
@@ -209,7 +209,7 @@ include __DIR__ . '/includes/header_halaman_siswa.php';
                 <?php if (empty($listNilaiTugas)): ?>
                     <div class="text-center py-5 text-muted">
                         <i class="bi bi-clipboard-x fs-1 d-block mb-2"></i>
-                        Belum ada tugas atau ujian yang dinilai oleh guru.
+                        Belum ada tugas atau ujian yang dinilai oleh pengajar.
                     </div>
                 <?php else: ?>
                     <div class="table-responsive">
@@ -219,10 +219,10 @@ include __DIR__ . '/includes/header_halaman_siswa.php';
                                     <th style="width: 5%;">#</th>
                                     <th>Kategori</th>
                                     <th>Judul Tugas / Ujian</th>
-                                    <th>Mata Pelajaran & Guru</th>
+                                    <th>Mata Pelajaran & Pengajar</th>
                                     <th>Tanggal Pengumpulan</th>
                                     <th>Nilai</th>
-                                    <th>Catatan Guru</th>
+                                    <th>Catatan Pengajar</th>
                                 </tr>
                             </thead>
                             <tbody>

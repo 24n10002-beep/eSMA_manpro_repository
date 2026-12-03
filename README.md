@@ -4,7 +4,7 @@ Web aplikasi portal pembelajaran mandiri untuk siswa SMA eSMA. Tampilan dan layo
 
 ---
 
-## 🚀 Fitur Utama Portal Siswa
+Fitur Utama Portal Siswa
 
 1. **Dashboard Siswa (`dashboard_halaman_siswa.php`)**
    - Banner sambutan dengan nama siswa, NIS, kelas, dan jurusan.
@@ -15,7 +15,7 @@ Web aplikasi portal pembelajaran mandiri untuk siswa SMA eSMA. Tampilan dan layo
 
 2. **Mata Pelajaran (`mapel_halaman_siswa.php`)**
    - Menampilkan daftar mata pelajaran yang diikuti siswa pada kelas aktif.
-   - Informasi guru pengampu (Tendik) beserta NIP.
+   - Informasi guru pengampu (Pengajar) beserta NIP.
    - Akses langsung ke materi dan penugasan per mata pelajaran.
 
 3. **Materi Pembelajaran (`materi_halaman_siswa.php`)**
@@ -34,8 +34,8 @@ Web aplikasi portal pembelajaran mandiri untuk siswa SMA eSMA. Tampilan dan layo
    - Fitur Presensi Mandiri harian per mata pelajaran.
    - Filter riwayat presensi berdasarkan mata pelajaran dan bulan.
 
-6. **Pengajuan Izin / Cuti (`izin_halaman_siswa.php`)**
-   - Formulir permohonan izin baru: Jenis (Izin, Sakit, Cuti), tanggal mulai s/d selesai, mapel, alasan, dan unggah foto surat bukti/surat dokter.
+6. **Pengajuan Izin (`izin_halaman_siswa.php`)**
+   - Formulir permohonan izin baru: Jenis (Izin, Sakit), tanggal mulai s/d selesai, mapel, alasan, dan unggah foto surat bukti/surat dokter.
    - Riwayat pengajuan izin beserta status persetujuan (`menunggu`, `disetujui`, `ditolak`).
 
 7. **Nilai & Rapor Belajar (`nilai_halaman_siswa.php`)**
