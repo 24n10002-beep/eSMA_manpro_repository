@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Nov 28, 2026 at 01:18 PM
+-- Generation Time: Dec 04, 2026 at 10:23 AM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -60,6 +60,13 @@ CREATE TABLE `izin_pengajar` (
   `tanggal_pengajuan` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+--
+-- Dumping data for table `izin_pengajar`
+--
+
+INSERT INTO `izin_pengajar` (`id`, `pengajar_id`, `kelas_mapel_id`, `tanggal_mulai`, `tanggal_selesai`, `jenis`, `alasan`, `file_bukti`, `status`, `disetujui_oleh`, `tanggal_pengajuan`) VALUES
+(1, 1, NULL, '2026-11-30', '2026-11-30', 'cuti', 'Pemeriksaan Kesehatan Puskesmas', NULL, 'disetujui', 2, '2026-11-29 06:04:24');
+
 -- --------------------------------------------------------
 
 --
@@ -79,6 +86,14 @@ CREATE TABLE `izin_siswa` (
   `disetujui_oleh` bigint(20) UNSIGNED DEFAULT NULL,
   `tanggal_pengajuan` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `izin_siswa`
+--
+
+INSERT INTO `izin_siswa` (`id`, `siswa_id`, `kelas_mapel_id`, `tanggal_mulai`, `tanggal_selesai`, `jenis`, `alasan`, `file_bukti`, `status`, `disetujui_oleh`, `tanggal_pengajuan`) VALUES
+(1, 1, NULL, '2026-12-07', '2026-12-08', 'izin', 'Ada acara keluarga melayat di luar kota', NULL, 'disetujui', 1, '2026-12-04 06:03:43'),
+(2, 1, 2, '2026-12-11', '2026-12-11', 'izin', 'Test izin', NULL, 'ditolak', 1, '2026-12-04 06:04:56');
 
 -- --------------------------------------------------------
 
@@ -158,7 +173,9 @@ CREATE TABLE `kelas_mapel` (
 
 INSERT INTO `kelas_mapel` (`id`, `kelas_id`, `mapel_id`, `pengajar_id`, `tahun_ajaran_id`) VALUES
 (1, 2, 1, 1, 1),
-(2, 2, 3, 1, 1);
+(2, 2, 3, 1, 1),
+(3, 2, 5, 1, 1),
+(4, 2, 6, 1, 1);
 
 -- --------------------------------------------------------
 
@@ -182,7 +199,9 @@ INSERT INTO `mata_pelajaran` (`id`, `jurusan_id`, `kode_mapel`, `nama_mapel`, `d
 (1, 1, 'FSK', 'Fisika', 'Mata Pelajaran Fisika - Mempelajari hukum alam'),
 (2, 2, 'SOL', 'Sosiologi', 'Mata Pelajaran Ilmu Sosiologi - Mempelajari bagaimana manusia berinteraksi dan mengambil keputusan secara sosial dengan satu sama lain, serta gejala yang muncul'),
 (3, 1, 'MTK', 'Matematika', 'Mata Pelajaran Ilmu Matematika - Ilmu Penghitungan dan pengukuran'),
-(4, 2, 'MTS', 'Matematika untuk IPS', 'Mata Pelajaran Ilmu Matematika - Ilmu Penghitungan dan pengukuran Ilmu Sosial yang meliputi statistik, akuntansi dan sejenisnya');
+(4, 2, 'MTS', 'Matematika untuk IPS', 'Mata Pelajaran Ilmu Matematika - Ilmu Penghitungan dan pengukuran Ilmu Sosial yang meliputi statistik, akuntansi dan sejenisnya'),
+(5, 1, 'BLG', 'Biologi', 'Ilmu Biologi'),
+(6, 1, 'PJS', 'Pendidikan Jasmani, Olahraga dan Kesehatan', 'Pendidikan Jasmani, Olahraga dan Kesehatan');
 
 -- --------------------------------------------------------
 
@@ -265,6 +284,13 @@ CREATE TABLE `pengumpulan` (
   `catatan_guru` text DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+--
+-- Dumping data for table `pengumpulan`
+--
+
+INSERT INTO `pengumpulan` (`id`, `penilaian_id`, `siswa_id`, `file_jawaban`, `jawaban`, `tanggal_kumpul`, `status`, `nilai`, `catatan_guru`) VALUES
+(1, 2, 1, NULL, '1. 2026 - 53 = 1973\r\n2. 2026-2013 = 13', '2026-12-04 13:17:48', 'dinilai', 96.00, '');
+
 -- --------------------------------------------------------
 
 --
@@ -290,7 +316,11 @@ CREATE TABLE `penilaian` (
 --
 
 INSERT INTO `penilaian` (`id`, `kelas_mapel_id`, `pengajar_id`, `jenis`, `judul`, `deskripsi`, `file_soal`, `tanggal_mulai`, `deadline`, `bobot`, `status`) VALUES
-(1, 2, 1, 'tugas', 'Tugas Matematika', 'Tahun 2026, Umur A adalah 53. B lahir sejak tahun 2013. \r\n1. Tahun berapakah A lahir?\r\n2. Umur berapakah B di tahun 2026?', '', '2026-11-27 08:00:00', '2026-11-27 20:00:00', 0.00, 'aktif');
+(1, 2, 1, 'tugas', 'Tugas Matematika', 'Tahun 2026, Umur A adalah 53. B lahir sejak tahun 2013. \r\n1. Tahun berapakah A lahir?\r\n2. Umur berapakah B di tahun 2026?', '', '2026-11-27 08:00:00', '2026-11-27 20:00:00', 0.00, 'aktif'),
+(2, 2, 1, 'tugas', 'Tugas Matematika 2', 'Tahun 2026, Umur A adalah 53. B lahir sejak tahun 2013.\r\n1. Tahun berapakah A lahir?\r\n2. Umur berapakah B di tahun 2026?', '', '2026-12-04 00:10:00', '2026-12-04 23:10:00', 0.00, 'aktif'),
+(3, 3, 1, 'UAS', 'UAS Biologi', '', NULL, '2026-12-14 20:00:00', '2026-12-14 12:00:00', 0.00, 'aktif'),
+(5, 4, 1, 'UAS', 'UAS Penjas', 'UAS Penjas', NULL, '2026-12-15 08:00:00', '2026-12-15 12:00:00', 0.00, 'aktif'),
+(6, 2, 1, 'UAS', 'UAS Matematika', 'UAS Matematika', NULL, '2026-12-18 13:00:00', '2026-12-18 15:00:00', 0.00, 'aktif');
 
 -- --------------------------------------------------------
 
@@ -354,7 +384,8 @@ CREATE TABLE `presensi_pengajar` (
 
 INSERT INTO `presensi_pengajar` (`id`, `pengajar_id`, `kelas_mapel_id`, `tanggal`, `jam_masuk`, `jam_keluar`, `status`, `keterangan`) VALUES
 (1, 1, 1, '2026-11-26', '10:28:48', '17:41:00', 'hadir', 'Absen Mandiri'),
-(2, 1, 2, '2026-11-27', '07:03:39', NULL, 'hadir', 'Absen Mandiri');
+(2, 1, 2, '2026-11-27', '07:03:39', '17:00:00', 'hadir', 'Absen Mandiri'),
+(3, 1, 2, '2026-12-04', '07:18:12', NULL, 'hadir', 'Absen Mandiri');
 
 -- --------------------------------------------------------
 
@@ -382,7 +413,8 @@ CREATE TABLE `presensi_siswa` (
 
 INSERT INTO `presensi_siswa` (`id`, `kelas_mapel_id`, `siswa_id`, `tanggal`, `pertemuan`, `jam_mulai`, `jam_selesai`, `status`, `keterangan`, `dicatat_oleh`, `created_at`) VALUES
 (1, 1, 1, '2026-11-26', 1, '08:25:07', NULL, 'hadir', 'Presensi Mandiri Siswa', 1, '2026-11-26 07:25:07'),
-(2, 2, 1, '2026-11-27', NULL, '07:04:03', NULL, 'hadir', 'Presensi Mandiri Siswa', 1, '2026-11-27 06:04:03');
+(2, 2, 1, '2026-11-27', 1, '07:04:03', NULL, 'hadir', 'Presensi Mandiri Siswa', 1, '2026-11-27 06:04:03'),
+(3, 2, 1, '2026-12-04', 2, '07:18:56', NULL, 'hadir', 'Presensi Mandiri Siswa', NULL, '2026-12-04 06:18:56');
 
 -- --------------------------------------------------------
 
@@ -708,13 +740,13 @@ ALTER TABLE `admin`
 -- AUTO_INCREMENT for table `izin_pengajar`
 --
 ALTER TABLE `izin_pengajar`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT for table `izin_siswa`
 --
 ALTER TABLE `izin_siswa`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- AUTO_INCREMENT for table `jurusan`
@@ -732,13 +764,13 @@ ALTER TABLE `kelas`
 -- AUTO_INCREMENT for table `kelas_mapel`
 --
 ALTER TABLE `kelas_mapel`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
 -- AUTO_INCREMENT for table `mata_pelajaran`
 --
 ALTER TABLE `mata_pelajaran`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 --
 -- AUTO_INCREMENT for table `materi`
@@ -762,13 +794,13 @@ ALTER TABLE `pengajar`
 -- AUTO_INCREMENT for table `pengumpulan`
 --
 ALTER TABLE `pengumpulan`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT for table `penilaian`
 --
 ALTER TABLE `penilaian`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 --
 -- AUTO_INCREMENT for table `permissions`
@@ -780,13 +812,13 @@ ALTER TABLE `permissions`
 -- AUTO_INCREMENT for table `presensi_pengajar`
 --
 ALTER TABLE `presensi_pengajar`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
 -- AUTO_INCREMENT for table `presensi_siswa`
 --
 ALTER TABLE `presensi_siswa`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
 -- AUTO_INCREMENT for table `role_permissions`
