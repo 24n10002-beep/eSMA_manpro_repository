@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Dec 11, 2026 at 03:59 AM
+-- Generation Time: Dec 11, 2026 at 11:47 AM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -318,9 +318,9 @@ CREATE TABLE `penilaian` (
 INSERT INTO `penilaian` (`id`, `kelas_mapel_id`, `pengajar_id`, `jenis`, `judul`, `deskripsi`, `file_soal`, `tanggal_mulai`, `deadline`, `bobot`, `status`) VALUES
 (1, 2, 1, 'tugas', 'Tugas Matematika', 'Tahun 2026, Umur A adalah 53. B lahir sejak tahun 2013. \r\n1. Tahun berapakah A lahir?\r\n2. Umur berapakah B di tahun 2026?', '', '2026-11-27 08:00:00', '2026-11-27 20:00:00', 0.00, 'aktif'),
 (2, 2, 1, 'tugas', 'Tugas Matematika 2', 'Tahun 2026, Umur A adalah 53. B lahir sejak tahun 2013.\r\n1. Tahun berapakah A lahir?\r\n2. Umur berapakah B di tahun 2026?', '', '2026-12-04 00:10:00', '2026-12-04 23:10:00', 0.00, 'aktif'),
-(3, 3, 1, 'UAS', 'UAS Biologi', '', NULL, '2026-12-14 20:00:00', '2026-12-14 12:00:00', 0.00, 'aktif'),
-(5, 4, 1, 'UAS', 'UAS Penjas', 'UAS Penjas', NULL, '2026-12-15 08:00:00', '2026-12-15 12:00:00', 0.00, 'aktif'),
-(6, 2, 1, 'UAS', 'UAS Matematika', 'UAS Matematika', NULL, '2026-12-18 13:00:00', '2026-12-18 15:00:00', 0.00, 'aktif');
+(5, 4, 1, 'UTS', 'UAS Penjas', '', NULL, '2026-12-15 08:00:00', '2026-12-15 12:00:00', 0.00, 'aktif'),
+(6, 2, 1, 'UAS', 'UAS Matematika', 'UAS Matematika', NULL, '2026-12-18 13:00:00', '2026-12-18 15:00:00', 0.00, 'aktif'),
+(7, 1, 1, 'UTS', 'UAS Fisika', '', NULL, '2026-12-17 08:00:00', '2026-12-17 08:00:00', 0.00, 'aktif');
 
 -- --------------------------------------------------------
 
@@ -800,7 +800,7 @@ ALTER TABLE `pengumpulan`
 -- AUTO_INCREMENT for table `penilaian`
 --
 ALTER TABLE `penilaian`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
 --
 -- AUTO_INCREMENT for table `permissions`
