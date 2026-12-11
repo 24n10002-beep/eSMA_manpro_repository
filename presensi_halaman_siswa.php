@@ -8,7 +8,7 @@ $siswaId = (int)$_SESSION['siswa_id'];
 $kelasId = $siswa['kelas_id'] ?? null;
 
 $filterMapel = (int)($_GET['mapel_id'] ?? 0);
-$filterBulan = $_GET['bulan'] ?? ''; // Format: YYYY-MM
+$filterBulan = $_GET['bulan'] ?? ''; 
 
 $mapelOptions = [];
 if ($kelasId) {
@@ -23,7 +23,7 @@ if ($kelasId) {
     $mapelOptions = $stmtOpt->fetchAll();
 }
 
-// PROSES PRESENSI MANDIRI HARI INI
+// PROSES PRESENSI MANDIRI HARI INI (CRUD Tetap Sama)
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'absen_mandiri') {
     $kmId = (int)($_POST['kelas_mapel_id'] ?? 0);
     $statusInput = in_array($_POST['status'] ?? '', ['hadir', 'izin', 'sakit']) ? $_POST['status'] : 'hadir';
@@ -32,7 +32,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
     $currentTime = date('H:i:s');
 
     if ($kmId && $kelasId) {
-        // Cek apakah sudah absen hari ini untuk mapel ini
         $cek = $pdo->prepare("SELECT id FROM presensi_siswa WHERE kelas_mapel_id = ? AND siswa_id = ? AND tanggal = ?");
         $cek->execute([$kmId, $siswaId, $today]);
         if ($cek->fetch()) {
@@ -55,10 +54,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
 
 // Statistik Kehadiran Siswa
 $stmtRekap = $pdo->prepare("
-    SELECT status, COUNT(*) AS jml
-    FROM presensi_siswa
-    WHERE siswa_id = ?
-    GROUP BY status
+    SELECT status, COUNT(*) AS jml FROM presensi_siswa WHERE siswa_id = ? GROUP BY status
 ");
 $stmtRekap->execute([$siswaId]);
 $rekap = ['hadir' => 0, 'izin' => 0, 'sakit' => 0, 'alpa' => 0];
@@ -92,12 +88,11 @@ if (!empty($filterBulan)) {
 }
 
 $sql .= " ORDER BY ps.tanggal DESC, ps.id DESC";
-
 $stmt = $pdo->prepare($sql);
 $stmt->execute($params);
 $riwayatPresensi = $stmt->fetchAll();
 
-// Cek jadwal hari ini untuk presensi mandiri (jika ada mapel aktif)
+// Cek jadwal hari ini untuk presensi mandiri
 $jadwalHariIni = [];
 if ($kelasId) {
     $stmtJadwal = $pdo->prepare("
@@ -113,83 +108,49 @@ if ($kelasId) {
     $jadwalHariIni = $stmtJadwal->fetchAll();
 }
 
-// Data Kalender Kehadiran Bulanan
-$rawCalBulan = $_GET['cal_bulan'] ?? $filterBulan;
-$calBulan = preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $rawCalBulan) ? $rawCalBulan : date('Y-m');
-$calDateObj = DateTime::createFromFormat('Y-m-d', $calBulan . '-01');
-$prevBulan = (clone $calDateObj)->modify('-1 month')->format('Y-m');
-$nextBulan = (clone $calDateObj)->modify('+1 month')->format('Y-m');
-$daysInMonth = (int)$calDateObj->format('t');
-$firstWeekday = (int)$calDateObj->format('N'); // 1 (Senin) s/d 7 (Minggu)
-
-$namaBulanIndo = [
-    '01' => 'Januari', '02' => 'Februari', '03' => 'Maret', '04' => 'April',
-    '05' => 'Mei', '06' => 'Juni', '07' => 'Juli', '08' => 'Agustus',
-    '09' => 'September', '10' => 'Oktober', '11' => 'November', '12' => 'Desember',
-];
-$calTitle = $namaBulanIndo[$calDateObj->format('m')] . ' ' . $calDateObj->format('Y');
-
-$buildCalUrl = function ($targetCalBulan) use ($filterMapel, $filterBulan) {
-    $q = ['cal_bulan' => $targetCalBulan];
-    if ($filterMapel > 0) {
-        $q['mapel_id'] = $filterMapel;
-    }
-    if (!empty($filterBulan)) {
-        $q['bulan'] = $filterBulan;
-    }
-    return baseUrl('presensi_halaman_siswa.php?' . http_build_query($q));
-};
-
-$sqlCal = "
-    SELECT ps.tanggal, ps.status, ps.jam_mulai, ps.jam_selesai, ps.pertemuan, ps.keterangan,
+// AMBIL SEMUA DATA PRESENSI UNTUK FULLCALENDAR
+$stmtAllPresensi = $pdo->prepare("
+    SELECT ps.tanggal, ps.status, ps.jam_mulai, ps.jam_selesai, ps.keterangan,
            mp.nama_mapel, mp.kode_mapel, u.nama AS guru_nama
     FROM presensi_siswa ps
     JOIN kelas_mapel km ON km.id = ps.kelas_mapel_id
     JOIN mata_pelajaran mp ON mp.id = km.mapel_id
     LEFT JOIN pengajar t ON t.id = km.pengajar_id
     LEFT JOIN users u ON u.id = t.user_id
-    WHERE ps.siswa_id = ? AND DATE_FORMAT(ps.tanggal, '%Y-%m') = ?
-";
-$paramsCal = [$siswaId, $calBulan];
-if ($filterMapel > 0) {
-    $sqlCal .= " AND mp.id = ?";
-    $paramsCal[] = $filterMapel;
-}
-$sqlCal .= " ORDER BY ps.tanggal ASC, ps.jam_mulai ASC, ps.id ASC";
+    WHERE ps.siswa_id = ?
+");
+$stmtAllPresensi->execute([$siswaId]);
+$rawPresensi = $stmtAllPresensi->fetchAll();
 
-$stmtCal = $pdo->prepare($sqlCal);
-$stmtCal->execute($paramsCal);
-$calRecords = $stmtCal->fetchAll();
+$events = [];
+foreach ($rawPresensi as $row) {
+    // Tentukan warna berdasarkan status
+    $color = '#198754'; // hadir (hijau)
+    if ($row['status'] === 'izin') $color = '#0dcaf0'; // info (biru muda)
+    elseif ($row['status'] === 'sakit') $color = '#ffc107'; // warning (kuning)
+    elseif ($row['status'] === 'alpa') $color = '#dc3545'; // danger (merah)
 
-$presensiByDate = [];
-$calRekap = ['hadir' => 0, 'izin' => 0, 'sakit' => 0, 'alpa' => 0];
-foreach ($calRecords as $rec) {
-    $tgl = $rec['tanggal'];
-    $presensiByDate[$tgl][] = [
-        'tanggal_fmt' => formatTanggal($tgl),
-        'status'      => $rec['status'],
-        'kode_mapel'  => $rec['kode_mapel'],
-        'nama_mapel'  => $rec['nama_mapel'],
-        'guru_nama'   => $rec['guru_nama'] ?: '-',
-        'pertemuan'   => $rec['pertemuan'] ? 'Ke-' . $rec['pertemuan'] : '-',
-        'jam'         => $rec['jam_mulai']
-            ? formatJam($rec['jam_mulai']) . ($rec['jam_selesai'] ? ' s/d ' . formatJam($rec['jam_selesai']) : '')
-            : '-',
-        'keterangan'  => $rec['keterangan'] ?: '-',
+    $events[] = [
+        'title' => '['.$row['kode_mapel'].'] ' . $row['nama_mapel'],
+        'start' => $row['tanggal'],
+        'backgroundColor' => $color,
+        'borderColor' => $color,
+        'extendedProps' => [
+            'status' => ucfirst($row['status']),
+            'guru' => $row['guru_nama'] ?: '-',
+            'jam' => $row['jam_mulai'] ?: '-',
+            'keterangan' => $row['keterangan'] ?: '-'
+        ]
     ];
-    if (isset($calRekap[$rec['status']])) {
-        $calRekap[$rec['status']]++;
-    }
 }
-
-$todayStr = date('Y-m-d');
-$defaultSelectedDate = (substr($todayStr, 0, 7) === $calBulan)
-    ? $todayStr
-    : (!empty($presensiByDate) ? array_key_first($presensiByDate) : $calBulan . '-01');
 
 $pageTitle = 'Presensi Siswa';
 include __DIR__ . '/includes/header_halaman_siswa.php';
 ?>
+
+<!-- Panggil library FullCalendar -->
+<link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
 
 <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4">
     <div>
@@ -234,7 +195,7 @@ include __DIR__ . '/includes/header_halaman_siswa.php';
     </div>
 </div>
 
-<!-- Modal / Section Presensi Mandiri Hari Ini -->
+<!-- Section Presensi Mandiri Hari Ini -->
 <?php if (!empty($jadwalHariIni)): ?>
     <div class="card shadow-sm border-0 mb-4 bg-light">
         <div class="card-body p-3 p-md-4">
@@ -276,153 +237,28 @@ include __DIR__ . '/includes/header_halaman_siswa.php';
     </div>
 <?php endif; ?>
 
-<!-- Kalender Kehadiran Bulanan -->
-<div class="card shadow-sm mb-4">
+<!-- Kalender Kehadiran (FullCalendar) -->
+<div class="card shadow-sm mb-4 border-0">
     <div class="card-header bg-white py-3 d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2">
         <div>
             <h6 class="fw-bold text-primary mb-0">
-                <i class="bi bi-calendar3 me-1"></i> Kalender Kehadiran — <?= sanitize($calTitle) ?>
+                <i class="bi bi-calendar3 me-1"></i> Kalender Kehadiran
             </h6>
-            <small class="text-muted">Klik tanggal pada kalender untuk melihat detail presensi harian</small>
+            <small class="text-muted">Klik pada jadwal di kalender untuk melihat detail kehadiran</small>
         </div>
-        <div class="btn-group btn-group-sm" role="group" aria-label="Navigasi Bulan Kalender">
-            <a href="<?= $buildCalUrl($prevBulan) ?>" class="btn btn-outline-secondary" title="Bulan Sebelumnya">
-                <i class="bi bi-chevron-left"></i>
-            </a>
-            <a href="<?= $buildCalUrl(date('Y-m')) ?>" class="btn btn-outline-primary">
-                Bulan Ini
-            </a>
-            <a href="<?= $buildCalUrl($nextBulan) ?>" class="btn btn-outline-secondary" title="Bulan Berikutnya">
-                <i class="bi bi-chevron-right"></i>
-            </a>
+        <div class="d-flex gap-3 small">
+            <span class="d-inline-flex align-items-center gap-1"><span class="badge bg-success">&nbsp;</span> Hadir</span>
+            <span class="d-inline-flex align-items-center gap-1"><span class="badge bg-info">&nbsp;</span> Izin</span>
+            <span class="d-inline-flex align-items-center gap-1"><span class="badge bg-warning">&nbsp;</span> Sakit</span>
+            <span class="d-inline-flex align-items-center gap-1"><span class="badge bg-danger">&nbsp;</span> Alpa</span>
         </div>
     </div>
     <div class="card-body">
-        <div class="row g-4">
-            <!-- Grid Kalender -->
-            <div class="col-lg-8">
-                <div class="d-flex flex-wrap gap-3 mb-3 small text-muted">
-                    <span class="d-inline-flex align-items-center gap-1">
-                        <span class="attendance-dot bg-success"></span> Hadir (<?= $calRekap['hadir'] ?>)
-                    </span>
-                    <span class="d-inline-flex align-items-center gap-1">
-                        <span class="attendance-dot bg-info"></span> Izin (<?= $calRekap['izin'] ?>)
-                    </span>
-                    <span class="d-inline-flex align-items-center gap-1">
-                        <span class="attendance-dot bg-warning"></span> Sakit (<?= $calRekap['sakit'] ?>)
-                    </span>
-                    <span class="d-inline-flex align-items-center gap-1">
-                        <span class="attendance-dot bg-danger"></span> Alpa (<?= $calRekap['alpa'] ?>)
-                    </span>
-                </div>
-
-                <div class="attendance-calendar-grid mb-1">
-                    <div class="attendance-calendar-weekday">Sen</div>
-                    <div class="attendance-calendar-weekday">Sel</div>
-                    <div class="attendance-calendar-weekday">Rab</div>
-                    <div class="attendance-calendar-weekday">Kam</div>
-                    <div class="attendance-calendar-weekday">Jum</div>
-                    <div class="attendance-calendar-weekday">Sab</div>
-                    <div class="attendance-calendar-weekday is-sunday">Min</div>
-                </div>
-
-                <div class="attendance-calendar-grid">
-                    <?php for ($e = 1; $e < $firstWeekday; $e++): ?>
-                        <div class="attendance-calendar-day is-empty"></div>
-                    <?php endfor; ?>
-
-                    <?php for ($day = 1; $day <= $daysInMonth; $day++): ?>
-                        <?php
-                        $dateStr = sprintf('%s-%02d', $calBulan, $day);
-                        $dayOfWeek = ($firstWeekday + $day - 2) % 7 + 1;
-                        $isSunday = ($dayOfWeek === 7);
-                        $isToday = ($dateStr === $todayStr);
-                        $isSelected = ($dateStr === $defaultSelectedDate);
-                        $dayItems = $presensiByDate[$dateStr] ?? [];
-
-                        $classes = ['attendance-calendar-day'];
-                        if ($isSunday) $classes[] = 'is-sunday';
-                        if ($isToday) $classes[] = 'is-today';
-                        if ($isSelected) $classes[] = 'is-selected';
-                        ?>
-                        <div class="<?= implode(' ', $classes) ?>"
-                             role="button"
-                             tabindex="0"
-                             data-date="<?= $dateStr ?>"
-                             aria-label="Tanggal <?= $day ?> <?= sanitize($calTitle) ?>">
-                            <div class="d-flex justify-content-between align-items-start">
-                                <span class="attendance-calendar-day-num"><?= $day ?></span>
-                                <?php if ($isToday): ?>
-                                    <span class="badge bg-primary" style="font-size: 0.6rem;">Hari Ini</span>
-                                <?php endif; ?>
-                            </div>
-
-                            <?php if (!empty($dayItems)): ?>
-                                <div class="mt-1">
-                                    <div class="d-none d-sm-flex flex-column gap-1">
-                                        <?php foreach (array_slice($dayItems, 0, 2) as $item): ?>
-                                            <?php
-                                            $pillClass = 'bg-secondary text-white';
-                                            if ($item['status'] === 'hadir') $pillClass = 'bg-success-subtle text-success';
-                                            elseif ($item['status'] === 'izin') $pillClass = 'bg-info-subtle text-info';
-                                            elseif ($item['status'] === 'sakit') $pillClass = 'bg-warning-subtle text-dark';
-                                            elseif ($item['status'] === 'alpa') $pillClass = 'bg-danger-subtle text-danger';
-                                            ?>
-                                            <span class="attendance-pill <?= $pillClass ?>" title="<?= sanitize($item['nama_mapel'] . ' - ' . ucfirst($item['status'])) ?>">
-                                                <?= sanitize($item['kode_mapel']) ?>
-                                            </span>
-                                        <?php endforeach; ?>
-                                        <?php if (count($dayItems) > 2): ?>
-                                            <span class="text-muted" style="font-size: 0.65rem;">+<?= count($dayItems) - 2 ?> lagi</span>
-                                        <?php endif; ?>
-                                    </div>
-                                    <div class="attendance-calendar-dots d-sm-none">
-                                        <?php foreach ($dayItems as $item): ?>
-                                            <?php
-                                            $dotClass = 'bg-secondary';
-                                            if ($item['status'] === 'hadir') $dotClass = 'bg-success';
-                                            elseif ($item['status'] === 'izin') $dotClass = 'bg-info';
-                                            elseif ($item['status'] === 'sakit') $dotClass = 'bg-warning';
-                                            elseif ($item['status'] === 'alpa') $dotClass = 'bg-danger';
-                                            ?>
-                                            <span class="attendance-dot <?= $dotClass ?>"></span>
-                                        <?php endforeach; ?>
-                                    </div>
-                                </div>
-                            <?php endif; ?>
-                        </div>
-                    <?php endfor; ?>
-
-                    <?php
-                    $totalCells = ($firstWeekday - 1) + $daysInMonth;
-                    $trailingEmpty = (7 - ($totalCells % 7)) % 7;
-                    for ($e = 0; $e < $trailingEmpty; $e++):
-                    ?>
-                        <div class="attendance-calendar-day is-empty"></div>
-                    <?php endfor; ?>
-                </div>
-            </div>
-
-            <!-- Panel Detail Tanggal Terpilih -->
-            <div class="col-lg-4">
-                <div class="border rounded p-3 bg-light h-100 d-flex flex-column">
-                    <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
-                        <div>
-                            <div class="text-muted small">Detail Kehadiran</div>
-                            <h6 class="fw-bold mb-0 text-dark" id="calSelectedDateLabel"><?= formatTanggal($defaultSelectedDate) ?></h6>
-                        </div>
-                        <i class="bi bi-calendar-event fs-4 text-primary"></i>
-                    </div>
-                    <div id="calDetailContainer" class="flex-grow-1">
-                        <!-- Diisi oleh JavaScript -->
-                    </div>
-                </div>
-            </div>
-        </div>
+        <div id="calendarSiswa"></div>
     </div>
 </div>
 
-<!-- Filter & Tabel Riwayat Presensi -->
+<!-- Filter & Tabel Riwayat Presensi (CRUD Tetap Sama) -->
 <div class="card shadow-sm">
     <div class="card-header bg-white py-3">
         <form method="get" class="row g-2 align-items-center">
@@ -489,9 +325,7 @@ include __DIR__ . '/includes/header_halaman_siswa.php';
                                     elseif ($st === 'sakit') $badge = 'warning text-dark';
                                     elseif ($st === 'alpa') $badge = 'danger';
                                     ?>
-                                    <span class="badge bg-<?= $badge ?> px-2 py-1">
-                                        <?= ucfirst($st) ?>
-                                    </span>
+                                    <span class="badge bg-<?= $badge ?> px-2 py-1"><?= ucfirst($st) ?></span>
                                 </td>
                                 <td class="text-muted small"><?= sanitize($row['keterangan'] ?: '-') ?></td>
                             </tr>
@@ -504,93 +338,28 @@ include __DIR__ . '/includes/header_halaman_siswa.php';
 </div>
 
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-    const presensiByDate = <?= json_encode($presensiByDate, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>;
-    const defaultDate = <?= json_encode($defaultSelectedDate) ?>;
-    const dayCells = document.querySelectorAll('.attendance-calendar-day[data-date]');
-    const dateLabelEl = document.getElementById('calSelectedDateLabel');
-    const detailContainerEl = document.getElementById('calDetailContainer');
-
-    const statusMeta = {
-        hadir: { label: 'Hadir', badge: 'bg-success' },
-        izin:  { label: 'Izin',  badge: 'bg-info text-dark' },
-        sakit: { label: 'Sakit', badge: 'bg-warning text-dark' },
-        alpa:  { label: 'Alpa',  badge: 'bg-danger' }
-    };
-
-    function escapeHtml(str) {
-        return String(str ?? '')
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;')
-            .replace(/'/g, '&#39;');
-    }
-
-    function formatDisplayDate(isoDate) {
-        const parts = isoDate.split('-');
-        if (parts.length !== 3) return isoDate;
-        const bulanIndo = [
-            'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
-            'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
-        ];
-        const mIdx = parseInt(parts[1], 10) - 1;
-        const day = parseInt(parts[2], 10);
-        return day + ' ' + (bulanIndo[mIdx] || parts[1]) + ' ' + parts[0];
-    }
-
-    function renderDayDetail(dateStr) {
-        dateLabelEl.textContent = formatDisplayDate(dateStr);
-        const items = presensiByDate[dateStr] || [];
-
-        if (!items.length) {
-            detailContainerEl.innerHTML =
-                '<div class="text-center text-muted py-4">' +
-                    '<i class="bi bi-calendar2-minus fs-2 d-block mb-2 opacity-50"></i>' +
-                    '<div class="small">Tidak ada catatan presensi pada tanggal ini.</div>' +
-                '</div>';
-            return;
+document.addEventListener('DOMContentLoaded', function() {
+    var calendarEl = document.getElementById('calendarSiswa');
+    var calendar = new FullCalendar.Calendar(calendarEl, {
+        initialView: 'dayGridMonth',
+        headerToolbar: {
+            left: 'prev,next today',
+            center: 'title',
+            right: 'dayGridMonth,listMonth'
+        },
+        events: <?= json_encode($events) ?>,
+        eventClick: function(info) {
+            info.jsEvent.preventDefault();
+            let props = info.event.extendedProps;
+            let msg = "Mata Pelajaran: " + info.event.title + "\n\n" +
+                      "Status: " + props.status + "\n" +
+                      "Guru: " + props.guru + "\n" +
+                      "Jam: " + props.jam + "\n\n" +
+                      "Keterangan:\n" + props.keterangan;
+            alert(msg);
         }
-
-        detailContainerEl.innerHTML = items.map(function (item) {
-            const meta = statusMeta[item.status] || { label: item.status, badge: 'bg-secondary' };
-            return (
-                '<div class="p-2 mb-2 bg-white border rounded">' +
-                    '<div class="d-flex justify-content-between align-items-start gap-2 mb-1">' +
-                        '<div class="fw-semibold small text-dark">' +
-                            '<span class="badge bg-light text-primary border me-1">' + escapeHtml(item.kode_mapel) + '</span>' +
-                            escapeHtml(item.nama_mapel) +
-                        '</div>' +
-                        '<span class="badge ' + meta.badge + '">' + escapeHtml(meta.label) + '</span>' +
-                    '</div>' +
-                    '<div class="text-muted" style="font-size: 0.78rem;">' +
-                        '<div><i class="bi bi-person me-1"></i>' + escapeHtml(item.guru_nama) + '</div>' +
-                        '<div><i class="bi bi-clock me-1"></i>' + escapeHtml(item.jam) + ' &bull; Pertemuan ' + escapeHtml(item.pertemuan) + '</div>' +
-                        (item.keterangan && item.keterangan !== '-' ? '<div class="mt-1 fst-italic">' + escapeHtml(item.keterangan) + '</div>' : '') +
-                    '</div>' +
-                '</div>'
-            );
-        }).join('');
-    }
-
-    dayCells.forEach(function (cell) {
-        function selectCell() {
-            dayCells.forEach(function (c) { c.classList.remove('is-selected'); });
-            cell.classList.add('is-selected');
-            renderDayDetail(cell.getAttribute('data-date'));
-        }
-        cell.addEventListener('click', selectCell);
-        cell.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                selectCell();
-            }
-        });
     });
-
-    if (defaultDate) {
-        renderDayDetail(defaultDate);
-    }
+    calendar.render();
 });
 </script>
 
