@@ -1,5 +1,10 @@
 <?php
+// includes/header_halaman_pengajar.php
 require_once __DIR__ . '/auth_halaman_pengajar.php';
+require_once __DIR__ . '/functions_halaman_pengajar.php';
+
+// TAMBAHKAN BARIS INI UNTUK MENGHILANGKAN ERROR MERAH
+$currentPage = basename($_SERVER['PHP_SELF']); 
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -17,6 +22,11 @@ require_once __DIR__ . '/auth_halaman_pengajar.php';
         <div class="collapse navbar-collapse">
             <ul class="navbar-nav me-auto">
                 <li class="nav-item"><a class="nav-link" href="<?= baseUrlpengajar('dashboard_halaman_pengajar.php') ?>">Dashboard</a></li>
+                <li class="nav-item">
+    <a class="nav-link <?= $currentPage=='kalender_halaman_pengajar.php'?'active':'' ?>" href="<?= baseUrlPengajar('kalender_halaman_pengajar.php') ?>">
+        <i class="bi bi-calendar3"></i> Kalender
+    </a>
+</li>
                 <li class="nav-item dropdown">
                     <a class="nav-link dropdown-toggle" data-bs-toggle="dropdown">Manajemen Kelas</a>
                     <ul class="dropdown-menu">
