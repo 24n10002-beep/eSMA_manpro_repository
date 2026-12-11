@@ -2,7 +2,7 @@
 // includes/functions_halaman_siswa.php
 
 function baseUrl($path = '') {
-    return '/siswa_eSMA/' . ltrim($path, '/');
+    return '/Git_repository/siswa_eSMA/' . ltrim($path, '/');
 }
 
 function sanitize($data) {
